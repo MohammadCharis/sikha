@@ -255,7 +255,7 @@ include '../includes/header.php';
 
 <!-- Modal -->
 <div class="modal-overlay" id="modalSiswa">
-    <div class="modal-content" style="max-height:90vh;display:flex;flex-direction:column;">
+    <div class="modal-content wide" style="max-height:90vh;display:flex;flex-direction:column;">
         <form method="POST" style="display:flex;flex-direction:column;min-height:0;">
             <?= csrfField() ?>
             <div class="modal-header">
@@ -268,7 +268,7 @@ include '../includes/header.php';
                 <input type="hidden" name="filter_page" value="<?= $page ?>">
                 <input type="hidden" name="action" value="add" id="formAction">
                 <input type="hidden" name="id" id="formId">
-                <div class="form-row">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
                         <label class="label">NIS <span class="required">*</span></label>
                         <input type="text" class="input" name="nis" id="formNis" required pattern="[0-9]+" inputmode="numeric" title="NIS harus berupa angka">
@@ -282,12 +282,10 @@ include '../includes/header.php';
                             <?php endforeach; ?>
                         </select>
                     </div>
-                </div>
-                <div class="mb-3">
-                    <label class="label">Nama Lengkap <span class="required">*</span></label>
-                    <input type="text" class="input" name="nama" id="formNama" required>
-                </div>
-                <div class="form-row">
+                    <div style="grid-column: 1 / -1;">
+                        <label class="label">Nama Lengkap <span class="required">*</span></label>
+                        <input type="text" class="input" name="nama" id="formNama" required>
+                    </div>
                     <div>
                         <label class="label">Jenis Kelamin <span class="required">*</span></label>
                         <select class="input" name="jenis_kelamin" id="formJk" required>
@@ -297,23 +295,23 @@ include '../includes/header.php';
                         </select>
                     </div>
                     <div>
-                        <label class="label">Tempat Lahir</label>
-                        <input type="text" class="input" name="tempat_lahir" id="formTempat">
-                    </div>
-                    <div>
                         <label class="label">Tanggal Lahir</label>
                         <input type="date" class="input" name="tanggal_lahir" id="formTgl">
                     </div>
-                </div>
-                <div class="mb-3">
-                    <label class="label">Alamat</label>
-                    <textarea class="input" name="alamat" id="formAlamat" rows="2"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-check">
-                        <input type="checkbox" class="form-check-input" name="is_active" id="formActive" checked>
-                        <span class="form-check-label">Siswa Aktif</span>
-                    </label>
+                    <div>
+                        <label class="label">Tempat Lahir</label>
+                        <input type="text" class="input" name="tempat_lahir" id="formTempat">
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="form-check mb-0">
+                            <input type="checkbox" class="form-check-input" name="is_active" id="formActive" checked>
+                            <span class="form-check-label">Siswa Aktif</span>
+                        </label>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <label class="label">Alamat</label>
+                        <textarea class="input" name="alamat" id="formAlamat" rows="2"></textarea>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
