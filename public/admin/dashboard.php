@@ -80,7 +80,7 @@ foreach ($weekStarts as $weekStartDate) {
 include '../includes/header.php';
 ?>
 
-<div class="space-y-3 max-w-5xl mx-auto w-full">
+<div class="space-y-3 w-full">
     <div class="flex justify-between items-center shrink-0 animate-in">
         <div>
             <h2 class="text-base font-bold">Dashboard</h2>

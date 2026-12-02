@@ -514,6 +514,10 @@ a { color: inherit; text-decoration: inherit; }
   align-items: center;
   gap: 1rem;
   transition: all 0.2s;
+  min-width: 0;
+}
+@media (max-width: 1024px) {
+  .stat-card .stat-value { font-size: 1.25rem; }
 }
 .stat-card:hover { border-color: var(--color-primary-100); }
 .stat-icon {
