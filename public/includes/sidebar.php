@@ -34,7 +34,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
             <span>Generate QR</span>
         </a>
-        <a href="<?= appUrl('admin/presensi_qr.php') ?>" class="sidebar-link <?= basename($_SERVER['PHP_SELF']) === 'presensi_qr.php' ? 'sidebar-link-active' : '' ?>">
+        <a href="<?= appUrl('admin/presensi_qr.php') ?>" class="sidebar-link sidebar-link-presensi <?= basename($_SERVER['PHP_SELF']) === 'presensi_qr.php' ? 'sidebar-link-active' : '' ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
             <span>Scan QR</span>
         </a>
@@ -63,7 +63,7 @@
         </a>
 
         <div class="sidebar-section">Presensi</div>
-        <a href="<?= appUrl('guru/presensi_qr.php') ?>" class="sidebar-link <?= basename($_SERVER['PHP_SELF']) === 'presensi_qr.php' ? 'sidebar-link-active' : '' ?>">
+        <a href="<?= appUrl('guru/presensi_qr.php') ?>" class="sidebar-link sidebar-link-presensi <?= basename($_SERVER['PHP_SELF']) === 'presensi_qr.php' ? 'sidebar-link-active' : '' ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
             <span>Scan QR</span>
         </a>

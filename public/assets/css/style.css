@@ -1146,3 +1146,6 @@ table.table th:last-child, table.table td:last-child { padding-right: 1.25rem; }
   .main-content { margin-left: 0 !important; }
   .content-area { padding: 0 !important; }
 }
+
+.sidebar-section-main, .sidebar-link-presensi span { font-size: 0.8125rem; }
+.sidebar-link-presensi svg { width: 0.9375rem; height: 0.9375rem; }
