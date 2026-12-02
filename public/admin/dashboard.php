@@ -150,7 +150,7 @@ include '../includes/header.php';
             $labels = [];
             $maxVal = 100;
             $chartW = 500; $chartH = 150;
-            $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 30; $paddingRight = 10;
+            $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 38; $paddingRight = 15;
             $plotW = $chartW - $paddingLeft - $paddingRight;
             $plotH = $chartH - $paddingTop - $paddingBottom;
             $count = count($trenData);
