@@ -288,7 +288,7 @@ a { color: inherit; text-decoration: inherit; }
 }
 .topbar-title {
   font-family: var(--font-family-heading);
-  font-size: 0.875rem;
+  font-size: 24px;
   font-weight: 700;
   color: var(--color-text);
   white-space: nowrap;
