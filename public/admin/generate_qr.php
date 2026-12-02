@@ -43,7 +43,7 @@ include '../includes/header.php';
                 </select>
             </div>
             <div>
-                <button type="submit" class="btn btn-primary h-10 px-4 text-sm rounded-lg">Tampilkan Siswa</button>
+                <button type="submit" class="btn btn-primary h-10 px-4 text-sm rounded-lg">Tampilkan QR</button>
             </div>
         </form>
     </div>
