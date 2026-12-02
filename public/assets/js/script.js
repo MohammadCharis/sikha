@@ -149,7 +149,7 @@ function showToast(message, type) {
     }
 
     var toast = document.createElement('div');
-    toast.style.cssText = 'background:#fff;border-radius:0.75rem;border:1px solid #e2e8f0;padding:0.75rem 1rem;box-shadow:0 10px 30px rgba(0,0,0,0.08);animation:fadeSlideUp 0.3s ease-out;pointer-events:auto;display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;font-weight:500;';
+    toast.style.cssText = 'background:#fff;border-radius:0.75rem;border:1px solid #e2e8f0;padding:0.75rem 1rem;box-shadow:0 10px 30px rgba(0,0,0,0.08);animation:fadeSlideUp 0.3s ease-out;pointer-events:auto;display:flex;align-items:center;gap:0.5rem;font-size:0.875rem;font-weight:500;';
 
     var icon = document.createElement('span');
     icon.style.cssText = 'flex-shrink:0;width:1.25rem;height:1.25rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#fff;';
