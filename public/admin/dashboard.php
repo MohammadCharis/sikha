@@ -186,9 +186,12 @@ include '../includes/header.php';
         </div>
 
         <!-- Metode & Distribusi -->
-        <div class="card p-4 flex flex-col justify-between" style="height:260px;">
+        <div class="card p-4 flex flex-col" style="height:260px;">
+            <div class="shrink-0 mb-2">
+                <h3 class="text-sm font-bold">Metode &amp; Distribusi</h3>
+                <p class="text-sm text-muted">Ringkasan metode presensi dan distribusi siswa</p>
+            </div>
             <div class="flex-1 flex flex-col justify-center">
-                <h3 class="text-sm font-bold mb-3">Metode &amp; Distribusi</h3>
                 <div class="space-y-3">
                     <div class="space-y-1">
                         <div class="flex items-center justify-between text-sm">
