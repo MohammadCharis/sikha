@@ -666,7 +666,7 @@ textarea.input, textarea.form-control {
   border-radius: var(--radius-xl);
   background: #fff;
 }
-.table-container.border-0 { border: 0; border-radius: none; }
+.table-container.border-0 { border: 0; border-radius: inherit; }
 table.table {
   width: 100%;
   border-collapse: collapse;
@@ -677,11 +677,11 @@ table.table-fixed {
 }
 table.table thead { background: #F8FAFC; }
 table.table thead th {
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1.25rem;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--color-text-muted);
   text-align: left;
   border-bottom: 1px solid var(--color-border);
@@ -694,9 +694,10 @@ table.table tbody tr {
 table.table tbody tr:last-child { border-bottom: none; }
 table.table tbody tr:hover { background: #F8FAFC; }
 table.table tbody td {
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1.25rem;
   font-size: 0.875rem;
   vertical-align: middle;
+  color: var(--color-text);
 }
 table.table th:first-child { padding-left: 1.25rem; }
 table.table td:first-child { padding-left: 1.25rem; }

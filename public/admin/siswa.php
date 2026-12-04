@@ -153,56 +153,66 @@ include '../includes/header.php';
 
     <!-- Table -->
     <div class="card p-0">
-        <div class="table-container border-0 rounded-none">
+        <div class="table-container border-0">
             <table class="table table-fixed">
                 <colgroup>
-                    <col style="width:3.5rem">
-                    <col style="width:7.5rem">
-                    <col style="width:16rem">
+                    <col style="width:4rem">
+                    <col style="width:9rem">
+                    <col>
+                    <col style="width:9rem">
                     <col style="width:7rem">
-                    <col style="width:6.5rem">
-                    <col style="width:7rem">
+                    <col style="width:5rem">
                 </colgroup>
                 <thead>
                     <tr>
-                        <th class="w-12">No</th>
+                        <th class="text-center">No</th>
                         <th>NIS</th>
                         <th>Nama</th>
-                    <th>Kelas</th>
-                    <th>Status</th>
-                    <th class="w-24 text-center">Aksi</th>
+                        <th>Kelas</th>
+                        <th>Status</th>
+                        <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="siswaTableBody">
                     <?php if (count($siswaList) === 0): ?>
-                    <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data siswa</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted" style="padding:2.5rem 1rem;">Belum ada data siswa</td></tr>
                     <?php endif; ?>
                     <?php $i = $offset + 1; foreach ($siswaList as $s): ?>
                     <tr>
                         <td class="text-muted text-center"><?= $i ?></td>
-                        <td class="font-mono text-sm font-medium"><?= escape($s['nis']) ?></td>
-                        <td class="font-semibold"><?= escape($s['nama']) ?></td>
-                        <td class="text-text-secondary"><?= escape($s['nama_kelas']) ?></td>
-                        <td><span class="badge <?= $s['is_active'] ? 'badge-success' : 'badge-secondary' ?>"><?= $s['is_active'] ? 'Aktif' : 'Nonaktif' ?></span></td>
+                        <td class="font-mono text-sm"><?= escape($s['nis']) ?></td>
+                        <td class="font-medium text-main"><?= escape($s['nama']) ?></td>
+                        <td class="text-muted"><?= escape($s['nama_kelas']) ?></td>
+                        <td>
+                            <span class="badge <?= $s['is_active'] ? 'badge-success' : 'badge-secondary' ?>"><?= $s['is_active'] ? 'Aktif' : 'Nonaktif' ?></span>
+                        </td>
                         <td class="text-center">
-                            <div class="flex justify-center gap-1">
-                                <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--color-warning);" onclick='openModalSiswa(<?= jsonForHtml($s) ?>)' title="Edit">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            <div class="dot-menu">
+                                <button class="dot-menu-trigger" onclick="toggleDotMenu(this, 'menuSiswa<?= $s['id'] ?>')" aria-label="Aksi">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                                 </button>
-                                <form method="POST" style="margin:0;display:inline;">
-                                    <?= csrfField() ?>
-                                    <input type="hidden" name="filter_search" value="<?= escape($search) ?>">
-                                    <input type="hidden" name="filter_kelas_id" value="<?= escape($filterKelas) ?>">
-                                    <input type="hidden" name="filter_page" value="<?= $page ?>">
-                                    <input type="hidden" name="action" value="reset_qr">
-                                    <input type="hidden" name="id" value="<?= escape($s['id']) ?>">
-                                    <button type="submit" class="btn btn-ghost btn-icon btn-sm" style="color:var(--color-primary);" title="Reset QR">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                <div class="dot-menu-items" id="menuSiswa<?= $s['id'] ?>">
+                                    <button class="dot-menu-item" style="color:var(--color-warning);" onclick='openModalSiswa(<?= jsonForHtml($s) ?>); closeAllDotMenus();'>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                        Edit
                                     </button>
-                                </form>
-                                <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--color-error);" onclick='openDeleteSiswaModal(<?= jsonForHtml($s['id']) ?>, <?= jsonForHtml($s['nama']) ?>)' title="Hapus">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                </button>
+                                    <form method="POST" style="margin:0;">
+                                        <?= csrfField() ?>
+                                        <input type="hidden" name="filter_search" value="<?= escape($search) ?>">
+                                        <input type="hidden" name="filter_kelas_id" value="<?= escape($filterKelas) ?>">
+                                        <input type="hidden" name="filter_page" value="<?= $page ?>">
+                                        <input type="hidden" name="action" value="reset_qr">
+                                        <input type="hidden" name="id" value="<?= escape($s['id']) ?>">
+                                        <button type="submit" class="dot-menu-item" style="color:var(--color-primary);" onclick="closeAllDotMenus();">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                            Reset QR
+                                        </button>
+                                    </form>
+                                    <button type="button" class="dot-menu-item text-error" onclick='openDeleteSiswaModal(<?= jsonForHtml($s['id']) ?>, <?= jsonForHtml($s['nama']) ?>); closeAllDotMenus();'>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                        Hapus
+                                    </button>
+                                </div>
                             </div>
                         </td>
                     </tr>

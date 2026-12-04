@@ -98,23 +98,33 @@ include '../includes/header.php';
     </button>
 </div>
 
-<div class="card animate-in">
-    <div class="card-body p-0">
-        <table class="table">
+<div class="card p-0 animate-in">
+    <div class="table-container border-0">
+        <table class="table table-fixed">
+            <colgroup>
+                <col>
+                <col style="width:12rem">
+                <col style="width:8rem">
+                <col style="width:8rem">
+                <col style="width:5rem">
+            </colgroup>
             <thead>
                 <tr>
                     <th>Nama</th>
                     <th>Username</th>
                     <th>Role</th>
                     <th>Status</th>
-                    <th class="w-24 text-center">Aksi</th>
+                    <th class="text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody>
+                <?php if (count($userList) === 0): ?>
+                <tr><td colspan="5" class="text-center text-muted" style="padding:2.5rem 1rem;">Belum ada data pengguna</td></tr>
+                <?php endif; ?>
                 <?php foreach ($userList as $u): ?>
-                <tr class="animate-in" style="animation-delay: 0ms;">
-                    <td class="font-semibold"><?= escape($u['nama']) ?></td>
-                    <td class="font-mono text-sm font-medium"><?= escape($u['username']) ?></td>
+                <tr>
+                    <td class="font-medium text-main"><?= escape($u['nama']) ?></td>
+                    <td class="font-mono text-sm"><?= escape($u['username']) ?></td>
                     <td><span class="badge badge-info"><?= escape($u['role']) ?></span></td>
                     <td>
                         <?php if ($u['is_active']): ?>
@@ -124,13 +134,20 @@ include '../includes/header.php';
                         <?php endif; ?>
                     </td>
                     <td class="text-center">
-                        <div class="flex justify-center gap-1">
-                            <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--color-warning);" onclick='openUserModal(<?= jsonForHtml(['id'=>$u['id'],'username'=>$u['username'],'nama'=>$u['nama'],'role'=>$u['role'],'is_active'=>$u['is_active']]) ?>)' title="Edit">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <div class="dot-menu">
+                            <button class="dot-menu-trigger" onclick="toggleDotMenu(this, 'menuUser<?= $u['id'] ?>')" aria-label="Aksi">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                             </button>
-                            <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--color-error);" onclick='openDeleteUserModal(<?= jsonForHtml($u['id']) ?>, <?= jsonForHtml($u['username']) ?>)' title="Hapus">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            </button>
+                            <div class="dot-menu-items" id="menuUser<?= $u['id'] ?>">
+                                <button class="dot-menu-item" style="color:var(--color-warning);" onclick='openUserModal(<?= jsonForHtml(['id'=>$u['id'],'username'=>$u['username'],'nama'=>$u['nama'],'role'=>$u['role'],'is_active'=>$u['is_active']]) ?>); closeAllDotMenus();'>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                    Edit
+                                </button>
+                                <button type="button" class="dot-menu-item text-error" onclick='openDeleteUserModal(<?= jsonForHtml($u['id']) ?>, <?= jsonForHtml($u['username']) ?>); closeAllDotMenus();'>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    Hapus
+                                </button>
+                            </div>
                         </div>
                     </td>
                 </tr>

@@ -103,14 +103,22 @@ function toggleDotMenu(btn, menuId) {
     if (!originalParent.id) originalParent.id = 'dot-menu-parent-' + menuId;
     menu.dataset.originalParent = originalParent.id;
     document.body.appendChild(menu);
-    // Position relative to trigger button
+    // Position relative to trigger button (flip up when space below is limited)
     var rect = btn.getBoundingClientRect();
     menu.style.position = 'fixed';
-    menu.style.top = (rect.bottom + 4) + 'px';
     menu.style.right = (window.innerWidth - rect.right) + 'px';
     menu.style.left = 'auto';
+    menu.style.top = '-9999px';
     menu.style.zIndex = '9999';
     menu.classList.add('show');
+    var menuHeight = menu.offsetHeight;
+    var spaceBelow = window.innerHeight - rect.bottom;
+    var spaceAbove = rect.top;
+    if (spaceBelow < menuHeight + 8 && spaceAbove > spaceBelow) {
+        menu.style.top = Math.max(8, rect.top - menuHeight - 4) + 'px';
+    } else {
+        menu.style.top = Math.min(window.innerHeight - menuHeight - 8, rect.bottom + 4) + 'px';
+    }
     bindDotMenuAutoClose();
 }
 
