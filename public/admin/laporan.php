@@ -21,30 +21,45 @@ if ($kelas_id) { $where[] = "s.kelas_id = ?"; $params[] = $kelas_id; }
 if ($status) { $where[] = "p.status = ?"; $params[] = $status; }
 $whereClause = implode(" AND ", $where);
 
-if ($export === 'excel') {
-    function excelCell(mixed $value): string {
-        $value = (string)$value;
-        if (preg_match('/^[=+\-@]/', $value)) $value = "'" . $value;
-        return escape($value);
-    }
-    header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="laporan_presensi_' . $bulan . '_' . $tahun . '.xls"');
-    echo "\xEF\xBB\xBF<meta charset='UTF-8'><table border='1'>
-        <tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Jam Datang</th><th>Jam Pulang</th><th>Keterangan</th></tr>";
-    $stmt = $pdo->prepare("SELECT p.*, s.nama, s.nis, k.nama as nama_kelas FROM presensi p JOIN siswa s ON p.siswa_id = s.id JOIN kelas k ON s.kelas_id = k.id WHERE $whereClause ORDER BY p.tanggal DESC, s.nama");
-    $stmt->execute($params);
-    while ($r = $stmt->fetch()) {
-        echo '<tr><td>' . excelCell($r['tanggal']) . '</td><td>' . excelCell($r['nis']) . '</td><td>' . excelCell($r['nama'])
-            . '</td><td>' . excelCell($r['nama_kelas']) . '</td><td>' . excelCell($r['status']) . '</td><td>'
-            . excelCell($r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '') . '</td><td>'
-            . excelCell($r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '') . '</td><td>'
-            . excelCell($r['keterangan'] ?? '') . '</td></tr>';
-    }
-    echo "</table>";
-    exit;
-}
+$kelasList = $pdo->query("SELECT id, nama as nama_kelas FROM kelas ORDER BY nama")->fetchAll();
+$kelasNama = 'Semua Kelas';
+foreach ($kelasList as $k) { if ($k['id'] === $kelas_id) { $kelasNama = $k['nama_kelas']; break; } }
+$periodeLabel = ($tanggal_mulai && $tanggal_selesai)
+    ? date('d/m/Y', strtotime($startDate)) . ' s.d. ' . date('d/m/Y', strtotime($endDate))
+    : monthNameIndonesian((int)$bulan) . ' ' . $tahun;
+
+if (ob_get_level() > 0) { ob_end_clean(); }
+if ($export === 'excel') {
+    require_once '../includes/simple_xlsx.php';
+    $stmt = $pdo->prepare("SELECT p.*, s.nama, s.nis, k.nama as nama_kelas FROM presensi p JOIN siswa s ON p.siswa_id = s.id JOIN kelas k ON s.kelas_id = k.id WHERE $whereClause ORDER BY p.tanggal DESC, s.nama");
+    $stmt->execute($params);
+    $rows = [];
+    while ($r = $stmt->fetch()) {
+        $rows[] = [
+            'tanggal' => date('d/m/Y', strtotime($r['tanggal'])),
+            'nis' => $r['nis'],
+            'nama' => $r['nama'],
+            'kelas' => $r['nama_kelas'],
+            'status' => $r['status'],
+            'jam_datang' => $r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '-',
+            'jam_pulang' => $r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '-',
+            'metode' => $r['metode'] ?? '-',
+            'keterangan' => $r['keterangan'] ?? '-',
+        ];
+    }
+    $safeStart = preg_replace('/[^0-9\-]/', '', $startDate);
+    $safeEnd = preg_replace('/[^0-9\-]/', '', $endDate);
+    exportPresensiXlsx([
+        'periode' => $periodeLabel,
+        'tanggal_mulai' => $tanggal_mulai ?: date('d/m/Y', strtotime($startDate)),
+        'tanggal_selesai' => $tanggal_selesai ?: date('d/m/Y', strtotime($endDate)),
+        'kelas' => $kelasNama,
+        'status' => $status ?: 'Semua Status',
+        'dicetak' => date('d/m/Y H:i'),
+        'filename' => 'laporan_presensi_' . $safeStart . '_sd_' . $safeEnd . '.xlsx',
+    ], $rows);
+}
 
-$kelasList = $pdo->query("SELECT id, nama as nama_kelas FROM kelas ORDER BY nama")->fetchAll();
 $stmt = $pdo->prepare("SELECT p.*, s.nama, s.nis, k.nama as nama_kelas FROM presensi p JOIN siswa s ON p.siswa_id = s.id JOIN kelas k ON s.kelas_id = k.id WHERE $whereClause ORDER BY p.tanggal DESC, s.nama LIMIT 500");
 $stmt->execute($params);
 $presensiList = $stmt->fetchAll();

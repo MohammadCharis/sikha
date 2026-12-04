@@ -19,6 +19,48 @@ if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal_mulai) && preg_match('/^\d{4}-\
     $endDate = $tanggal_selesai;
 }
 
+$kelasNama = $kelas['nama'];
+$periodeLabel = ($tanggal_mulai && $tanggal_selesai)
+    ? date('d/m/Y', strtotime($startDate)) . ' s.d. ' . date('d/m/Y', strtotime($endDate))
+    : monthNameIndonesian((int)$bulan) . ' ' . $tahun;
+$export = getString('export', 20);
+
+if ($export === 'excel') {
+    require_once '../includes/simple_xlsx.php';
+    $stmt = $pdo->prepare("
+        SELECT p.*, s.nama as nama_siswa, s.nis
+        FROM presensi p
+        JOIN siswa s ON p.siswa_id = s.id
+        WHERE s.kelas_id = ? AND p.tanggal BETWEEN ? AND ?
+        ORDER BY p.tanggal DESC, s.nama ASC
+    ");
+    $stmt->execute([$kelas['id'], $startDate, $endDate]);
+    $rows = [];
+    while ($r = $stmt->fetch()) {
+        $rows[] = [
+            'tanggal' => date('d/m/Y', strtotime($r['tanggal'])),
+            'nis' => $r['nis'],
+            'nama' => $r['nama_siswa'],
+            'kelas' => $kelasNama,
+            'status' => $r['status'],
+            'jam_datang' => $r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '-',
+            'jam_pulang' => $r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '-',
+            'metode' => $r['metode'] ?? '-',
+            'keterangan' => $r['keterangan'] ?? '-',
+        ];
+    }
+    $safeStart = preg_replace('/[^0-9\-]/', '', $startDate);
+    $safeEnd = preg_replace('/[^0-9\-]/', '', $endDate);
+    exportPresensiXlsx([
+        'periode' => $periodeLabel,
+        'tanggal_mulai' => $tanggal_mulai ?: date('d/m/Y', strtotime($startDate)),
+        'tanggal_selesai' => $tanggal_selesai ?: date('d/m/Y', strtotime($endDate)),
+        'kelas' => $kelasNama,
+        'status' => 'Semua Status',
+        'dicetak' => date('d/m/Y H:i'),
+        'filename' => 'laporan_presensi_' . $safeStart . '_sd_' . $safeEnd . '.xlsx',
+    ], $rows);
+}
 $presensiList = $pdo->prepare("
     SELECT p.*, s.nama as nama_siswa, s.nis
     FROM presensi p
@@ -32,17 +74,22 @@ $presensiList = $presensiList->fetchAll();
 include '../includes/header.php';
 ?>
 
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Laporan Presensi</h1>
-        <?php if ($tanggal_mulai && $tanggal_selesai): ?>
-        <p class="page-desc">Kelas <?= escape($kelas['nama']) ?> — <?= count($presensiList) ?> data | Rentang: <?= escape($tanggal_mulai) ?> s.d. <?= escape($tanggal_selesai) ?></p>
-        <?php else: ?>
-        <p class="page-desc">Kelas <?= escape($kelas['nama']) ?> — <?= count($presensiList) ?> data | <?= monthNameIndonesian((int)$bulan) ?> <?= escape($tahun) ?></p>
-        <?php endif; ?>
-    </div>
-</div>
-
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Laporan Presensi</h1>
+        <?php if ($tanggal_mulai && $tanggal_selesai): ?>
+        <p class="page-desc">Kelas <?= escape($kelas['nama']) ?> — <?= count($presensiList) ?> data | Rentang: <?= escape($tanggal_mulai) ?> s.d. <?= escape($tanggal_selesai) ?></p>
+        <?php else: ?>
+        <p class="page-desc">Kelas <?= escape($kelas['nama']) ?> — <?= count($presensiList) ?> data | <?= monthNameIndonesian((int)$bulan) ?> <?= escape($tahun) ?></p>
+        <?php endif; ?>
+    </div>
+    <?php if (count($presensiList) > 0): ?>
+    <a href="?export=excel&amp;bulan=<?= rawurlencode($bulan) ?>&amp;tahun=<?= rawurlencode($tahun) ?>&amp;tanggal_mulai=<?= rawurlencode($tanggal_mulai) ?>&amp;tanggal_selesai=<?= rawurlencode($tanggal_selesai) ?>" class="btn btn-success h-10 px-4 text-sm rounded-lg gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Export Excel
+    </a>
+    <?php endif; ?>
+</div>
 <div class="card animate-in mb-4">
     <div class="card-body">
         <form method="GET" action="" class="flex items-end gap-3 flex-wrap">
