@@ -343,20 +343,6 @@ function openModalSiswa(data) {
     document.getElementById('formActive').checked = data ? data.is_active == 1 : true;
     modal.classList.add('show');
 }
-function closeAllDotMenus() {
-    document.querySelectorAll('.dot-menu-items.show').forEach(function(m) {
-        m.classList.remove('show');
-        m.style.position = '';
-        m.style.top = '';
-        m.style.left = '';
-        m.style.right = '';
-        m.style.zIndex = '';
-        if (m.dataset.originalParent) {
-            document.getElementById(m.dataset.originalParent).appendChild(m);
-            delete m.dataset.originalParent;
-        }
-    });
-}
 function filterTable() {
     var search = document.getElementById('searchInput').value;
     var kelas = document.getElementById('filterKelas').value;

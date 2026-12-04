@@ -179,20 +179,6 @@ function openKelasModal(data) {
     document.getElementById('formWali').value = data ? (data.wali_kelas_id || '') : '';
     modal.classList.add('show');
 }
-function closeAllDotMenus() {
-    document.querySelectorAll('.dot-menu-items.show').forEach(function(m) {
-        m.classList.remove('show');
-        m.style.position = '';
-        m.style.top = '';
-        m.style.left = '';
-        m.style.right = '';
-        m.style.zIndex = '';
-        if (m.dataset.originalParent) {
-            document.getElementById(m.dataset.originalParent).appendChild(m);
-            delete m.dataset.originalParent;
-        }
-    });
-}
 </script>
 
 <?php include '../includes/footer.php'; ?>

@@ -47,58 +47,77 @@ document.addEventListener('click', function(e) {
 });
 
 // ===== THREE-DOT DROPDOWN MENU =====
-function toggleDotMenu(btn, menuId) {
-    // Close all other dot menus
+var dotMenuScrollHandler = null;
+
+function bindDotMenuAutoClose() {
+    if (dotMenuScrollHandler) return;
+    dotMenuScrollHandler = function() { closeAllDotMenus(); };
+    var content = document.querySelector('.content-area');
+    if (content) content.addEventListener('scroll', dotMenuScrollHandler, { passive: true });
+    window.addEventListener('resize', dotMenuScrollHandler);
+}
+
+function unbindDotMenuAutoClose() {
+    if (!dotMenuScrollHandler) return;
+    var content = document.querySelector('.content-area');
+    if (content) content.removeEventListener('scroll', dotMenuScrollHandler);
+    window.removeEventListener('resize', dotMenuScrollHandler);
+    dotMenuScrollHandler = null;
+}
+
+function closeAllDotMenus() {
     document.querySelectorAll('.dot-menu-items.show').forEach(function(m) {
         m.classList.remove('show');
-        // Return to original parent
+        m.style.position = '';
+        m.style.top = '';
+        m.style.left = '';
+        m.style.right = '';
+        m.style.zIndex = '';
         if (m.dataset.originalParent) {
-            document.getElementById(m.dataset.originalParent).appendChild(m);
+            var parent = document.getElementById(m.dataset.originalParent);
+            if (parent) parent.appendChild(m);
             delete m.dataset.originalParent;
         }
     });
+    unbindDotMenuAutoClose();
+}
+
+function toggleDotMenu(btn, menuId) {
     var menu = document.getElementById(menuId);
-    if (menu) {
-        // Isi menu baru dibuat saat pertama kali dibuka (template inert),
-        // supaya ratusan elemen tersembunyi tidak membebani render awal.
-        if (!menu.dataset.filled) {
-            var tpl = menu.querySelector('template');
-            if (tpl) menu.appendChild(tpl.content.cloneNode(true));
-            menu.dataset.filled = '1';
-        }
-        if (!menu.classList.contains('show')) {
-            // Move to body to escape overflow containers
-            var originalParent = menu.parentElement;
-            if (!originalParent.id) originalParent.id = 'dot-menu-parent-' + menuId;
-            menu.dataset.originalParent = originalParent.id;
-            document.body.appendChild(menu);
-            // Position relative to trigger button
-            var rect = btn.getBoundingClientRect();
-            menu.style.position = 'fixed';
-            menu.style.top = (rect.bottom + 4) + 'px';
-            menu.style.right = (window.innerWidth - rect.right) + 'px';
-            menu.style.left = 'auto';
-            menu.style.zIndex = '9999';
-        }
-        menu.classList.toggle('show');
+    if (!menu) return;
+
+    var willOpen = !menu.classList.contains('show');
+    closeAllDotMenus();
+    if (!willOpen) return;
+
+    // Isi menu baru dibuat saat pertama kali dibuka (template inert),
+    // supaya ratusan elemen tersembunyi tidak membebani render awal.
+    if (!menu.dataset.filled) {
+        var tpl = menu.querySelector('template');
+        if (tpl) menu.appendChild(tpl.content.cloneNode(true));
+        menu.dataset.filled = '1';
     }
+
+    // Move to body to escape overflow containers
+    var originalParent = menu.parentElement;
+    if (!originalParent.id) originalParent.id = 'dot-menu-parent-' + menuId;
+    menu.dataset.originalParent = originalParent.id;
+    document.body.appendChild(menu);
+    // Position relative to trigger button
+    var rect = btn.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = (rect.bottom + 4) + 'px';
+    menu.style.right = (window.innerWidth - rect.right) + 'px';
+    menu.style.left = 'auto';
+    menu.style.zIndex = '9999';
+    menu.classList.add('show');
+    bindDotMenuAutoClose();
 }
 
 // Close dot menus on outside click
 document.addEventListener('click', function(e) {
     if (!e.target.closest('.dot-menu')) {
-        document.querySelectorAll('.dot-menu-items.show').forEach(function(m) {
-            m.classList.remove('show');
-            m.style.position = '';
-            m.style.top = '';
-            m.style.left = '';
-            m.style.right = '';
-            m.style.zIndex = '';
-            if (m.dataset.originalParent) {
-                document.getElementById(m.dataset.originalParent).appendChild(m);
-                delete m.dataset.originalParent;
-            }
-        });
+        closeAllDotMenus();
     }
 });
 
@@ -127,9 +146,10 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// Close modal on Escape
+// Close modal / dot menu on Escape
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+        closeAllDotMenus();
         document.querySelectorAll('.modal-overlay.show').forEach(function(m) {
             m.classList.remove('show');
         });
