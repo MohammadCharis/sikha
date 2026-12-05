@@ -176,3 +176,258 @@ INFO - 2026-12-06 06:43:16 --> CSRF token verified.
 DEBUG - 2026-12-06 06:43:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
 DEBUG - 2026-12-06 06:43:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
 DEBUG - 2026-12-06 06:43:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-06 06:49:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-06 06:49:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-06 06:49:30 --> CSRF token verified.
+DEBUG - 2026-12-06 06:49:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-06 06:49:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-06 06:49:30 --> ErrorException: Undefined variable $totalKelas
+[Method: GET, Route: admin/kelas]
+in APPPATH\Views\admin\kelas.php on line 7.
+ 1 APPPATH\Views\admin\kelas.php(7): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $totalKelas', 'C:\\laragon\\www\\sikha\\app\\Views\\admin\\kelas.php', 7)
+ 2 SYSTEMPATH\View\View.php(240): include('C:\\laragon\\www\\sikha\\app\\Views\\admin\\kelas.php')
+ 3 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('admin/kelas', [], true)
+ 5 APPPATH\Controllers\Admin\Kelas.php(80): view('admin/kelas', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\Kelas->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\Kelas))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+DEBUG - 2026-12-06 06:49:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2026-12-06 06:49:30 --> Unknown column 'nama' in 'order clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 5 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:49:30 --> CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'nama' in 'order clause'
+[Method: GET, Route: admin/tahun-ajaran]
+in SYSTEMPATH\Database\BaseConnection.php on line 860.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 2 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 3 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 4 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 5 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 6 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 7 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 8 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ 9 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:49:30 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'nama' in 'order clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 304.
+ 1 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 2 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 4 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:49:30 --> [Caused by] mysqli_sql_exception: Unknown column 'nama' in 'order clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 5 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+DEBUG - 2026-12-06 06:49:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-06 06:49:31 --> TypeError: count(): Argument #1 ($value) must be of type Countable|array, null given
+[Method: GET, Route: admin/jam-presensi]
+in APPPATH\Views\admin\jam_presensi.php on line 6.
+ 1 SYSTEMPATH\View\View.php(240): include()
+ 2 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 3 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('admin/jam_presensi', [], true)
+ 4 APPPATH\Controllers\Admin\JamPresensi.php(44): view('admin/jam_presensi', [...])
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\JamPresensi->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\JamPresensi))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:49:31 --> [Caused by] ErrorException: Undefined variable $jamList
+in APPPATH\Views\admin\jam_presensi.php on line 6.
+ 1 APPPATH\Views\admin\jam_presensi.php(6): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $jamList', 'C:\\laragon\\www\\sikha\\app\\Views\\admin\\jam_presensi.php', 6)
+ 2 SYSTEMPATH\View\View.php(240): include('C:\\laragon\\www\\sikha\\app\\Views\\admin\\jam_presensi.php')
+ 3 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('admin/jam_presensi', [], true)
+ 5 APPPATH\Controllers\Admin\JamPresensi.php(44): view('admin/jam_presensi', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\JamPresensi->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\JamPresensi))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+DEBUG - 2026-12-06 06:49:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-06 06:49:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-06 06:50:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-06 06:50:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-06 06:50:32 --> CSRF token verified.
+DEBUG - 2026-12-06 06:50:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-06 06:50:32 --> ErrorException: Undefined variable $totalKelas
+[Method: GET, Route: admin/kelas]
+in APPPATH\Views\admin\kelas.php on line 7.
+ 1 APPPATH\Views\admin\kelas.php(7): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $totalKelas', 'C:\\laragon\\www\\sikha\\app\\Views\\admin\\kelas.php', 7)
+ 2 SYSTEMPATH\View\View.php(240): include('C:\\laragon\\www\\sikha\\app\\Views\\admin\\kelas.php')
+ 3 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('admin/kelas', [], true)
+ 5 APPPATH\Controllers\Admin\Kelas.php(80): view('admin/kelas', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\Kelas->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\Kelas))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+DEBUG - 2026-12-06 06:50:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2026-12-06 06:50:33 --> Unknown column 'nama' in 'order clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 5 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:50:33 --> CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'nama' in 'order clause'
+[Method: GET, Route: admin/tahun-ajaran]
+in SYSTEMPATH\Database\BaseConnection.php on line 860.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 2 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 3 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 4 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 5 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 6 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 7 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 8 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ 9 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:50:33 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'nama' in 'order clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 304.
+ 1 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 2 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 4 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:50:33 --> [Caused by] mysqli_sql_exception: Unknown column 'nama' in 'order clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tahun_ajaran`
+ORDER BY `is_active` DESC, `nama` DESC', [], false)
+ 5 APPPATH\Controllers\Admin\TahunAjaran.php(79): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\TahunAjaran->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\TahunAjaran))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+DEBUG - 2026-12-06 06:50:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-06 06:50:33 --> TypeError: count(): Argument #1 ($value) must be of type Countable|array, null given
+[Method: GET, Route: admin/jam-presensi]
+in APPPATH\Views\admin\jam_presensi.php on line 6.
+ 1 SYSTEMPATH\View\View.php(240): include()
+ 2 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 3 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('admin/jam_presensi', [], true)
+ 4 APPPATH\Controllers\Admin\JamPresensi.php(44): view('admin/jam_presensi', [...])
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\JamPresensi->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\JamPresensi))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
+CRITICAL - 2026-12-06 06:50:33 --> [Caused by] ErrorException: Undefined variable $jamList
+in APPPATH\Views\admin\jam_presensi.php on line 6.
+ 1 APPPATH\Views\admin\jam_presensi.php(6): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $jamList', 'C:\\laragon\\www\\sikha\\app\\Views\\admin\\jam_presensi.php', 6)
+ 2 SYSTEMPATH\View\View.php(240): include('C:\\laragon\\www\\sikha\\app\\Views\\admin\\jam_presensi.php')
+ 3 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('admin/jam_presensi', [], true)
+ 5 APPPATH\Controllers\Admin\JamPresensi.php(44): view('admin/jam_presensi', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\JamPresensi->index()
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\JamPresensi))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+12 SYSTEMPATH\rewrite.php(44): require_once('C:\\laragon\\www\\sikha\\public\\index.php')
