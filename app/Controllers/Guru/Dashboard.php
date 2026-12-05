@@ -8,45 +8,44 @@ class Dashboard extends BaseController
 {
     public function index()
     {
-        $pdo = pdo_conn();
-        $request = $this->request;
-        $session = session();
-$stmt = $pdo->prepare("SELECT id FROM kelas WHERE wali_kelas_id = ? LIMIT 1");
-$stmt->execute([session()->get('user_id')]);
-$kelas = $stmt->fetch();
-$kelasId = $kelas ? $kelas['id'] : null;
+        $db = db_connect();
+        $userId = (string) session()->get('user_id');
 
-$totalSiswaWali = 0;
-$totalPresensiHariIni = 0;
-$kelasNama = '-';
+        $kelas = $db->table('kelas')->select('id, nama')->where('wali_kelas_id', $userId)->get()->getRowArray();
+        $kelasId = $kelas['id'] ?? null;
+        $kelasNama = $kelas['nama'] ?? '-';
+
+        $totalSiswaWali = 0;
+        $totalPresensiHariIni = 0;
         $hariIni = [];
 
-if ($kelasId) {
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM siswa WHERE kelas_id = ? AND is_active = 1");
-    $stmt->execute([$kelasId]);
-    $totalSiswaWali = $stmt->fetchColumn();
+        if ($kelasId) {
+            $totalSiswaWali = (int) $db->table('siswa')->where('kelas_id', $kelasId)->where('is_active', 1)->countAllResults();
 
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM presensi p JOIN siswa s ON p.siswa_id = s.id WHERE s.kelas_id = ? AND p.tanggal = ?");
-    $stmt->execute([$kelasId, date('Y-m-d')]);
-    $totalPresensiHariIni = $stmt->fetchColumn();
+            $totalPresensiHariIni = (int) $db->table('presensi p')
+                ->join('siswa s', 'p.siswa_id = s.id')
+                ->where('s.kelas_id', $kelasId)
+                ->where('p.tanggal', date('Y-m-d'))
+                ->countAllResults();
 
-    $stmt = $pdo->prepare("SELECT p.*, s.nama FROM presensi p JOIN siswa s ON p.siswa_id = s.id WHERE s.kelas_id = ? AND p.tanggal = ? ORDER BY p.created_at DESC LIMIT 10");
-    $stmt->execute([$kelasId, date('Y-m-d')]);
-    $hariIni = $stmt->fetchAll();
-
-    $st = $pdo->prepare("SELECT nama FROM kelas WHERE id = ?");
-    $st->execute([$kelasId]);
-    $kelasNama = $st->fetchColumn() ?: '-';
-}
-
+            $hariIni = $db->table('presensi p')
+                ->select('p.*, s.nama')
+                ->join('siswa s', 'p.siswa_id = s.id')
+                ->where('s.kelas_id', $kelasId)
+                ->where('p.tanggal', date('Y-m-d'))
+                ->orderBy('p.created_at', 'DESC')
+                ->limit(10)
+                ->get()->getResultArray();
+        }
 
         return view('guru/dashboard', [
-            'title' => 'Dashboard Guru - Sikha',
-            'pageTitle' => 'Dashboard',
-            'pdo' => $pdo,
-            'hariIni' => $hariIni ?? [],
-        ] + get_defined_vars());
+            'title'                 => 'Dashboard Guru - Sikha',
+            'pageTitle'             => 'Dashboard',
+            'kelasId'               => $kelasId,
+            'kelasNama'             => $kelasNama,
+            'totalSiswaWali'        => $totalSiswaWali,
+            'totalPresensiHariIni'  => $totalPresensiHariIni,
+            'hariIni'               => $hariIni,
+        ]);
     }
 }
-
-

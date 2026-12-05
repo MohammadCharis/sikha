@@ -8,13 +8,18 @@ class AuditLog extends BaseController
 {
     public function index()
     {
-        $pdo = pdo_conn();
+        $db = db_connect();
         $page = max(1, (int) ($this->request->getGet('page') ?? 1));
         $limit = 50;
         $offset = ($page - 1) * $limit;
-        $total = (int) $pdo->query("SELECT COUNT(*) FROM audit_log")->fetchColumn();
-        $logs = $pdo->query("SELECT a.*, u.nama FROM audit_log a LEFT JOIN users u ON a.user_id = u.id ORDER BY a.created_at DESC LIMIT $limit OFFSET $offset")->fetchAll();
-        $totalPages = (int) ceil($total / $limit);
+
+        $total = (int) $db->table('audit_log')->countAllResults();
+        $logs = $db->table('audit_log a')
+            ->select('a.*, u.nama')
+            ->join('users u', 'a.user_id = u.id', 'left')
+            ->orderBy('a.created_at', 'DESC')
+            ->limit($limit, $offset)
+            ->get()->getResultArray();
 
         return view('admin/audit_log', [
             'title'      => 'Audit Log - Sikha',
@@ -22,7 +27,7 @@ class AuditLog extends BaseController
             'total'      => $total,
             'logs'       => $logs,
             'page'       => $page,
-            'totalPages' => $totalPages,
+            'totalPages' => (int) ceil($total / $limit),
         ]);
     }
 }

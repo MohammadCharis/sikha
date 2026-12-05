@@ -8,19 +8,21 @@ class Qr extends BaseController
 {
     public function index()
     {
-        $pdo = pdo_conn();
-        $request = $this->request;
-
+        $db = db_connect();
+        $nis = get_str('nis', 50);
         $siswa = null;
         $error = '';
 
-        $nis = get_str('nis', 50);
         if ($nis !== '') {
-            $stmt = $pdo->prepare("SELECT s.*, k.nama as nama_kelas FROM siswa s JOIN kelas k ON s.kelas_id = k.id WHERE s.nis = ? AND s.is_active = 1 LIMIT 1");
-            $stmt->execute([$nis]);
-            $siswa = $stmt->fetch();
+            $siswa = $db->table('siswa s')
+                ->select('s.*, k.nama as nama_kelas')
+                ->join('kelas k', 's.kelas_id = k.id')
+                ->where('s.nis', $nis)
+                ->where('s.is_active', 1)
+                ->limit(1)
+                ->get()->getRowArray();
 
-            if (!$siswa) {
+            if (! $siswa) {
                 $error = 'Siswa dengan NIS tersebut tidak ditemukan.';
             }
         }
@@ -29,7 +31,7 @@ class Qr extends BaseController
             'title' => 'QR Code Siswa - Sikha',
             'siswa' => $siswa,
             'error' => $error,
-            'nis' => $nis,
+            'nis'   => $nis,
         ]);
     }
 }
