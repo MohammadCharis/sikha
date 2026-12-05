@@ -15,9 +15,9 @@ function exportPresensiXlsx(array $meta, array $rows): void {
     $sheetRows = [];
     $rnum = 1;
     // Title
-    $sheetRows[] = '<row r="'.$rnum.'" ht="28" customHeight="1"><c r="A'.$rnum.'" s="1" t="inlineStr">'.xlsxInline('LAPORAN PRESENSI SISWA').'</c></row>'; $rnum++;
-    $sheetRows[] = '<row r="'.$rnum.'" ht="20" customHeight="1"><c r="A'.$rnum.'" s="2" t="inlineStr">'.xlsxInline('SDI Khadijah Sukorejo — Sistem Kehadiran Siswa (SIKHA)').'</c></row>'; $rnum++;
-    $sheetRows[] = '<row r="'.$rnum.'" ht="8" customHeight="1"/>'; $rnum++;
+    $sheetRows[] = '<row r=".$rnum." ht="22" customHeight="1"><c r="A'.$rnum.'" s="1" t="inlineStr">'.xlsxInline('LAPORAN PRESENSI SISWA').'</c></row>'; $rnum++;
+    $sheetRows[] = '<row r=".$rnum." ht="18" customHeight="1"><c r="A'.$rnum.'" s="2" t="inlineStr">'.xlsxInline('SDI Khadijah Sukorejo - Sistem Kehadiran Siswa (SIKHA)').'</c></row>'; $rnum++;
+    $sheetRows[] = '<row r=".$rnum." ht="8" customHeight="1"/>'; $rnum++;
 
     $info = [
         ['Periode', $meta['periode'] ?? '-'],
@@ -62,10 +62,16 @@ function exportPresensiXlsx(array $meta, array $rows): void {
         ];
         $cells='';
         foreach ($vals as $i=>$v) {
-            $style = ($i === 5) ? $stStyle : 11;
+            if ($i === 5) {
+                $style = $stStyle;
+            } elseif (in_array($i, [3, 9], true)) {
+                $style = 11; // left aligned text
+            } else {
+                $style = 13; // center aligned
+            }
             $cells .= '<c r="'.xlsxCol($i+1).$rnum.'" s="'.$style.'" t="inlineStr">'.xlsxInline($v).'</c>';
         }
-        $sheetRows[] = '<row r="'.$rnum.'">'.$cells.'</row>';
+        $sheetRows[] = '<row r="'.$rnum.'" ht="18" customHeight="1">'.$cells.'</row>';
         $rnum++;
     }
 
