@@ -57,4 +57,3 @@ try {
     error_log('Koneksi database SIKHA gagal: ' . $e->getMessage());
     throw new \RuntimeException('Koneksi database gagal. Periksa konfigurasi database.');
 }
-?>
