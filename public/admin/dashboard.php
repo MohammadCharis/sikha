@@ -80,11 +80,11 @@ foreach ($weekStarts as $weekStartDate) {
 include '../includes/header.php';
 ?>
 
-<div class="space-y-3 w-full">
+<div class="space-y-3 p-1 sm:p-2 max-w-5xl mx-auto w-full h-full overflow-hidden">
     <div class="flex justify-between items-center shrink-0 animate-in">
         <div>
             <h2 class="text-base font-bold">Dashboard</h2>
-            <p class="text-sm text-muted"><?= escape(dateIndonesian()) ?></p>
+            <p class="text-xs text-muted"><?= escape(dateIndonesian()) ?></p>
         </div>
     </div>
 
@@ -150,7 +150,7 @@ include '../includes/header.php';
             $labels = [];
             $maxVal = 100;
             $chartW = 500; $chartH = 150;
-            $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 38; $paddingRight = 15;
+            $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 30; $paddingRight = 10;
             $plotW = $chartW - $paddingLeft - $paddingRight;
             $plotH = $chartH - $paddingTop - $paddingBottom;
             $count = count($trenData);
@@ -186,15 +186,12 @@ include '../includes/header.php';
         </div>
 
         <!-- Metode & Distribusi -->
-        <div class="card p-4 flex flex-col" style="height:260px;">
-            <div class="shrink-0 mb-2">
-                <h3 class="text-sm font-bold">Metode &amp; Distribusi</h3>
-                <p class="text-sm text-muted">Ringkasan metode presensi dan distribusi siswa</p>
-            </div>
+        <div class="card p-4 flex flex-col justify-between" style="height:260px;">
             <div class="flex-1 flex flex-col justify-center">
+                <h3 class="text-sm font-bold mb-3">Metode &amp; Distribusi</h3>
                 <div class="space-y-3">
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between text-sm">
+                        <div class="flex items-center justify-between text-xs">
                             <span class="font-semibold text-muted">Metode: Scan Kartu QR</span>
                             <span class="font-bold tabular-nums"><?= $pctScan ?>%</span>
                         </div>

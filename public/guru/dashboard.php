@@ -17,7 +17,7 @@ if ($kelasId) {
     $stmt->execute([$kelasId]);
     $totalSiswaWali = $stmt->fetchColumn();
 
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM presensi p JOIN siswa s ON p.siswa_id = s.id WHERE s.kelas_id = ? AND p.tanggal = ? AND p.status IN ('HADIR', 'TERLAMBAT')");
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM presensi p JOIN siswa s ON p.siswa_id = s.id WHERE s.kelas_id = ? AND p.tanggal = ?");
     $stmt->execute([$kelasId, date('Y-m-d')]);
     $totalPresensiHariIni = $stmt->fetchColumn();
 
@@ -32,7 +32,7 @@ include '../includes/header.php';
 <div class="flex justify-between items-center shrink-0 animate-in">
     <div>
         <h2 class="text-base font-bold">Dashboard Guru</h2>
-        <p class="text-sm text-muted"><?= escape(dateIndonesian()) ?> — Wali Kelas: <strong><?= escape($kelasNama) ?></strong></p>
+        <p class="text-sm text-muted"><?= escape(dateIndonesian()) ?> �?" Wali Kelas: <strong><?= escape($kelasNama) ?></strong></p>
     </div>
 </div>
 
@@ -91,7 +91,7 @@ include '../includes/header.php';
                 <tbody>
                         <?php if ($kelasId): ?>
                         <?php
-                        $stmt = $pdo->prepare("SELECT p.*, s.nama FROM presensi p JOIN siswa s ON p.siswa_id = s.id WHERE s.kelas_id = ? AND p.tanggal = ? ORDER BY s.nama LIMIT 10");
+                        $stmt = $pdo->prepare("SELECT p.*, s.nama FROM presensi p JOIN siswa s ON p.siswa_id = s.id WHERE s.kelas_id = ? AND p.tanggal = ?");
                         $stmt->execute([$kelasId, date('Y-m-d')]);
                         $hariIni = $stmt->fetchAll();
                         ?>

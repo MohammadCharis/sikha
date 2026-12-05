@@ -28,8 +28,8 @@ $periodeLabel = ($tanggal_mulai && $tanggal_selesai)
     ? date('d/m/Y', strtotime($startDate)) . ' s.d. ' . date('d/m/Y', strtotime($endDate))
     : monthNameIndonesian((int)$bulan) . ' ' . $tahun;
 
-if (ob_get_level() > 0) { ob_end_clean(); }
 if ($export === 'excel') {
+    if (ob_get_level() > 0) { ob_end_clean(); }
     require_once '../includes/simple_xlsx.php';
     $stmt = $pdo->prepare("SELECT p.*, s.nama, s.nis, k.nama as nama_kelas FROM presensi p JOIN siswa s ON p.siswa_id = s.id JOIN kelas k ON s.kelas_id = k.id WHERE $whereClause ORDER BY p.tanggal DESC, s.nama");
     $stmt->execute($params);

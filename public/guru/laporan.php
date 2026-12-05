@@ -26,6 +26,7 @@ $periodeLabel = ($tanggal_mulai && $tanggal_selesai)
 $export = getString('export', 20);
 
 if ($export === 'excel') {
+    if (ob_get_level() > 0) { ob_end_clean(); }
     require_once '../includes/simple_xlsx.php';
     $stmt = $pdo->prepare("
         SELECT p.*, s.nama as nama_siswa, s.nis

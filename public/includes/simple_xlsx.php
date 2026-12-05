@@ -187,11 +187,28 @@ function exportPresensiXlsx(array $meta, array $rows): void {
         .'<Company>SDI Khadijah Sukorejo</Company><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0300</AppVersion>'
         .'</Properties>';
 
+    if (!class_exists('ZipArchive')) {
+        http_response_code(500);
+        exit('Ekspor Excel gagal: ekstensi ZipArchive tidak tersedia.');
+    }
+
     $tmp = tempnam(sys_get_temp_dir(), 'xlsx_');
+    if ($tmp === false) {
+        http_response_code(500);
+        exit('Ekspor Excel gagal: tidak dapat membuat file sementara.');
+    }
+    @unlink($tmp);
+
     $zip = new ZipArchive();
-    $zip->open($tmp, ZipArchive::OVERWRITE);
+    $opened = $zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+    if ($opened !== true) {
+        http_response_code(500);
+        exit('Ekspor Excel gagal: tidak dapat membuat arsip XLSX.');
+    }
     $zip->addFromString('[Content_Types].xml', $contentTypes);
     $zip->addFromString('_rels/.rels', $rels);
+    $zip->addFromString('docProps/core.xml', $coreXml);
+    $zip->addFromString('docProps/app.xml', $appXml);
     $zip->addFromString('xl/workbook.xml', $workbookXml);
     $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
     $zip->addFromString('xl/styles.xml', $stylesXml);
@@ -199,13 +216,24 @@ function exportPresensiXlsx(array $meta, array $rows): void {
     $zip->close();
 
     $filename = $meta['filename'] ?? 'laporan_presensi.xlsx';
+    $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', $filename);
+    if ($filename === '' || !str_ends_with(strtolower($filename), '.xlsx')) {
+        $filename = 'laporan_presensi.xlsx';
+    }
+
     while (ob_get_level() > 0) { ob_end_clean(); }
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    header('Content-Disposition: attachment; filename="'.$filename.'"');
-    header('Content-Length: '.filesize($tmp));
-    header('Cache-Control: max-age=0, no-cache, must-revalidate');
+    header('Content-Disposition: attachment; filename="' . $filename . '"; filename*=UTF-8\'\'' . rawurlencode($filename));
+    header('Content-Length: ' . filesize($tmp));
+    header('Cache-Control: max-age=0, no-store, no-cache, must-revalidate');
     header('Pragma: public');
-    $fp=fopen($tmp,'rb'); fpassthru($fp); fclose($fp);
+    header('Expires: 0');
+
+    $fp = fopen($tmp, 'rb');
+    if ($fp !== false) {
+        fpassthru($fp);
+        fclose($fp);
+    }
     @unlink($tmp);
     exit;
 }
