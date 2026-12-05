@@ -71,7 +71,7 @@ if ($export === 'excel') {
     $stmt = $pdo->prepare("SELECT p.*, s.nama, s.nis, k.nama as nama_kelas FROM presensi p JOIN siswa s ON p.siswa_id = s.id JOIN kelas k ON s.kelas_id = k.id WHERE $whereClause ORDER BY p.tanggal DESC, s.nama");
     $stmt->execute($params);
     while ($r = $stmt->fetch()) {
-        $body .= '<tr><td>'.$v=excel_cell($r['tanggal']).'</td><td>'.$v=excel_cell($r['nis']).'</td><td>'.$v=excel_cell($r['nama']).'</td><td>'.$v=excel_cell($r['nama_kelas']).'</td><td>'.$v=excel_cell($r['status']).'</td><td>'.$v=excel_cell($r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '').'</td><td>'.$v=excel_cell($r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '').'</td><td>'.$v=excel_cell($r['keterangan'] ?? '').'</td></tr>';
+        $body .= '<tr><td>'.excel_cell($r['tanggal']).'</td><td>'.excel_cell($r['nis']).'</td><td>'.excel_cell($r['nama']).'</td><td>'.excel_cell($r['nama_kelas']).'</td><td>'.excel_cell($r['status']).'</td><td>'.excel_cell($r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '').'</td><td>'.excel_cell($r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '').'</td><td>'.excel_cell($r['keterangan'] ?? '').'</td></tr>';
     }
     $body .= "</table>";
     return $this->response->setHeader('Content-Type','application/vnd.ms-excel; charset=UTF-8')->setHeader('Content-Disposition','attachment; filename="laporan_presensi_'.$bulan.'_'.$tahun.'.xls"')->setBody($body);
