@@ -70,7 +70,7 @@ class Kelas extends BaseController
         }
 
         $kelasList = $db->query('
-            SELECT k.*, u.nama as nama_wali, (SELECT COUNT(*) FROM siswa s WHERE s.kelas_id = k.id AND s.is_active = 1) as jumlah_siswa
+            SELECT k.*, u.nama as wali_kelas_nama, (SELECT COUNT(*) FROM siswa s WHERE s.kelas_id = k.id AND s.is_active = 1) as jumlah_siswa
             FROM kelas k
             LEFT JOIN users u ON k.wali_kelas_id = u.id
             ORDER BY k.nama
@@ -80,8 +80,9 @@ class Kelas extends BaseController
         return view('admin/kelas', [
             'title'     => 'Data Kelas - Sikha',
             'pageTitle' => 'Data Kelas',
-            'kelasList' => $kelasList,
-            'guruList'  => $guruList,
+            'kelasList'  => $kelasList,
+            'guruList'   => $guruList,
+            'totalKelas' => count($kelasList),
         ]);
     }
 }
