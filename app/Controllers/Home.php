@@ -7,15 +7,9 @@ class Home extends BaseController
     public function index()
     {
         $session = session();
-        if ($session->has('user_id')) {
-            $role = $session->get('role');
-            if ($role === 'ADMIN') {
-                return redirect()->to('/admin/dashboard.php');
-            }
-            if ($role === 'GURU') {
-                return redirect()->to('/guru/dashboard.php');
-            }
+        if ($session->get('user_id')) {
+            return redirect()->to(dashboard_url_for_role((string) $session->get('role')));
         }
-        return redirect()->to('/login.php');
+        return redirect()->to(site_url('login'));
     }
 }

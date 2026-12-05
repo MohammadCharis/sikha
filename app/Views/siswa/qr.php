@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Siswa - Sikha</title>
+    <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/favicon.svg') ?>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="<?= base_url('assets/css/style.css') ?>" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { background: var(--color-background); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    </style>
+</head>
+<body>
+    <div style="width:100%;max-width:420px;padding:1rem;">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+            <h1 style="font-size:1.25rem;font-weight:800;color:var(--color-text);margin-bottom:0.25rem;">Sikha</h1>
+            <p style="color:var(--color-text-muted);font-size:0.75rem;">Cari QR Code Siswa</p>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+            <div class="card-body">
+                <form method="GET" action="">
+                    <div style="display:flex;gap:0.5rem;">
+                        <input type="text" class="input" name="nis" placeholder="Masukkan NIS" value="<?= e($nis ?? '') ?>" maxlength="50" autocomplete="off" required style="flex:1;">
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <?php if ($error): ?>
+        <div class="alert alert-danger"><?= e($error) ?></div>
+        <?php endif; ?>
+
+        <?php if ($siswa): ?>
+        <div class="card">
+            <div class="card-body text-center" style="padding:2rem;">
+                <h5 style="font-weight:700;margin-bottom:0.25rem;"><?= e($siswa['nama']) ?></h5>
+                <p class="text-muted" style="margin-bottom:1.5rem;"><?= e($siswa['nis']) ?> — <?= e($siswa['nama_kelas']) ?></p>
+
+                <div id="qrcode" style="display:flex;justify-content:center;margin-bottom:1.5rem;"></div>
+
+                <p style="font-size:0.75rem;color:var(--color-text-muted);margin:0;">Tunjukkan QR Code ini ke petugas atau guru piket saat melakukan presensi.</p>
+            </div>
+        </div>
+        <script>
+            new QRCode(document.getElementById("qrcode"), {
+                text: <?= json_for_html($siswa['qr_code']) ?>,
+                width: 250, height: 250,
+                colorDark: "#000000", colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        </script>
+        <?php endif; ?>
+
+        <div style="text-align:center;margin-top:1.5rem;">
+            <a href="<?= site_url('login') ?>" style="color:var(--color-text-muted);font-size:0.75rem;text-decoration:none;">
+                &larr; Kembali ke Login
+            </a>
+        </div>
+    </div>
+</body>
+</html>
