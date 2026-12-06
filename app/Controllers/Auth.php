@@ -52,7 +52,8 @@ class Auth extends BaseController
                 if ((int) $attempts['count'] >= 10) {
                     $errors['auth'] = 'Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.';
                 } else {
-                    $users = (new UserModel())->where('username', $username)->findAll();
+                    $userModel = new UserModel();
+                    $users = $userModel->where('username', $username)->findAll();
                     if (count($users) > 1) {
                         $errors['auth'] = 'Username tidak unik. Hubungi administrator.';
                     } else {
@@ -72,7 +73,7 @@ class Auth extends BaseController
                                 if (password_needs_rehash((string) $user['password'], PASSWORD_DEFAULT)) {
                                     $update['password'] = password_hash($password, PASSWORD_DEFAULT);
                                 }
-                                (new UserModel())->update($user['id'], $update);
+                                $userModel->update($user['id'], $update);
                                 (new AuditLogModel())->log('LOGIN', 'User login berhasil');
 
                                 return redirect()->to(dashboard_url_for_role((string) $user['role']));

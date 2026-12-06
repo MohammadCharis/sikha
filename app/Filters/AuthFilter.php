@@ -2,6 +2,7 @@
 
 namespace App\Filters;
 
+use App\Models\UserModel;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -15,11 +16,7 @@ class AuthFilter implements FilterInterface
             return redirect()->to(site_url('login'));
         }
 
-        $db = db_connect();
-        $user = $db->table('users')
-            ->select('username, nama, role, is_active')
-            ->where('id', $session->get('user_id'))
-            ->get()->getRowArray();
+        $user = (new UserModel())->select('username, nama, role, is_active')->find((string) $session->get('user_id'));
 
         if (! $user || (int) $user['is_active'] !== 1 || ! in_array($user['role'], ['ADMIN', 'GURU'], true)) {
             $session->destroy();

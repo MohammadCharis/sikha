@@ -3,14 +3,17 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\KelasModel;
+use App\Models\UserModel;
 
 class Users extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
         $request = $this->request;
         $session = session();
+        $userModel = new UserModel();
+        $kelasModel = new KelasModel();
 
         if (strtolower($request->getMethod()) === 'post' && $request->getPost('action') !== null) {
             $action = (string) $request->getPost('action');
@@ -29,11 +32,7 @@ class Users extends BaseController
                 if (! in_array($role, ['ADMIN', 'GURU'], true)) { $session->setFlashdata('error', 'Role pengguna tidak valid.'); return redirect()->back(); }
 
                 $id = post_str('id', 36);
-                $dup = $db->table('users')->select('id')->where('username', $username);
-                if ($id !== '') {
-                    $dup->where('id !=', $id);
-                }
-                if ($dup->get()->getRowArray()) { $session->setFlashdata('error', 'Username sudah digunakan.'); return redirect()->back(); }
+                if ($userModel->usernameExists($username, $id ?: null)) { $session->setFlashdata('error', 'Username sudah digunakan.'); return redirect()->back(); }
 
                 if ($action === 'add') {
                     $plainPassword = (string) ($request->getPost('password') ?? '');
@@ -43,12 +42,12 @@ class Users extends BaseController
                     if (! preg_match('/[a-zA-Z]/', $plainPassword)) { $session->setFlashdata('error', 'Password harus mengandung minimal 1 huruf.'); return redirect()->back(); }
                     if (str_contains($plainPassword, ' ')) { $session->setFlashdata('error', 'Password tidak boleh menggunakan spasi.'); return redirect()->back(); }
 
-                    $db->query("INSERT INTO users (id, username, password, role, nama, is_active) VALUES (UUID(), ?, ?, ?, ?, ?)", [
-                        $username,
-                        password_hash($plainPassword, PASSWORD_DEFAULT),
-                        $role,
-                        $nama,
-                        $isActive,
+                    $userModel->insert([
+                        'username'  => $username,
+                        'password'  => password_hash($plainPassword, PASSWORD_DEFAULT),
+                        'role'      => $role,
+                        'nama'      => $nama,
+                        'is_active' => $isActive,
                     ]);
                     log_audit('CREATE_USER', "Menambah user $username");
                     $session->setFlashdata('success', "Pengguna $username berhasil ditambahkan.");
@@ -59,16 +58,13 @@ class Users extends BaseController
                         return redirect()->back();
                     }
                     if (! $isActive || $role !== 'GURU') {
-                        $wali = $db->table('kelas')->select('id')->where('wali_kelas_id', $id)->get()->getRowArray();
-                        if ($wali) { $session->setFlashdata('error', 'Lepaskan pengguna dari wali kelas sebelum mengubah peran atau menonaktifkannya.'); return redirect()->back(); }
+                        if ($kelasModel->where('wali_kelas_id', $id)->first()) {
+                            $session->setFlashdata('error', 'Lepaskan pengguna dari wali kelas sebelum mengubah peran atau menonaktifkannya.');
+                            return redirect()->back();
+                        }
                     }
 
-                    $data = [
-                        'username'  => $username,
-                        'role'      => $role,
-                        'nama'      => $nama,
-                        'is_active' => $isActive,
-                    ];
+                    $data = ['username' => $username, 'role' => $role, 'nama' => $nama, 'is_active' => $isActive];
                     $newPassword = (string) ($request->getPost('password') ?? '');
                     if ($newPassword !== '') {
                         if (strlen($newPassword) < 8) { $session->setFlashdata('error', 'Password minimal terdiri dari 8 karakter.'); return redirect()->back(); }
@@ -78,7 +74,7 @@ class Users extends BaseController
                         $data['password'] = password_hash($newPassword, PASSWORD_DEFAULT);
                     }
 
-                    $db->table('users')->where('id', $id)->update($data);
+                    $userModel->update($id, $data);
                     log_audit('UPDATE_USER', "Mengubah user $username");
                     $session->setFlashdata('success', "Pengguna $username berhasil diperbarui.");
                 }
@@ -88,31 +84,23 @@ class Users extends BaseController
 
             if ($action === 'delete') {
                 $id = post_str('id', 36);
-                $user = $db->table('users')->select('id, username, role')->where('id', $id)->get()->getRowArray();
+                $user = $userModel->select('id, username, role')->find($id);
                 if (! $user) { $session->setFlashdata('error', 'Pengguna tidak ditemukan.'); return redirect()->back(); }
                 if ($id === $session->get('user_id')) { $session->setFlashdata('error', 'Anda tidak dapat menghapus akun sendiri.'); return redirect()->back(); }
+                if ($kelasModel->where('wali_kelas_id', $id)->first()) { $session->setFlashdata('error', 'Lepaskan pengguna dari wali kelas sebelum menghapusnya.'); return redirect()->back(); }
+                if ($user['role'] === 'ADMIN' && $userModel->countActiveAdmins() <= 1) { $session->setFlashdata('error', 'Tidak dapat menghapus admin aktif terakhir.'); return redirect()->back(); }
 
-                $wali = $db->table('kelas')->select('id')->where('wali_kelas_id', $id)->get()->getRowArray();
-                if ($wali) { $session->setFlashdata('error', 'Lepaskan pengguna dari wali kelas sebelum menghapusnya.'); return redirect()->back(); }
-
-                if ($user['role'] === 'ADMIN') {
-                    $adminCount = (int) $db->table('users')->where('role', 'ADMIN')->where('is_active', 1)->countAllResults();
-                    if ($adminCount <= 1) { $session->setFlashdata('error', 'Tidak dapat menghapus admin aktif terakhir.'); return redirect()->back(); }
-                }
-
-                $db->table('users')->where('id', $id)->delete();
+                $userModel->delete($id);
                 log_audit('DELETE_USER', "Menghapus user {$user['username']}");
                 $session->setFlashdata('success', "Pengguna {$user['username']} berhasil dihapus.");
                 return redirect()->to(site_url('admin/users'));
             }
         }
 
-        $userList = $db->table('users')->select('id, username, role, nama, is_active, created_at')->orderBy('created_at', 'DESC')->get()->getResultArray();
-
         return view('admin/users', [
             'title'     => 'Data Pengguna - Sikha',
             'pageTitle' => 'Data Pengguna',
-            'userList'  => $userList,
+            'userList'  => $userModel->orderBy('created_at', 'DESC')->findAll(),
         ]);
     }
 }
