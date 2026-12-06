@@ -3,14 +3,15 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\JamPresensiModel;
 
 class JamPresensi extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
         $request = $this->request;
         $session = session();
+        $model = new JamPresensiModel();
 
         if (strtolower($request->getMethod()) === 'post' && $request->getPost('action') !== null) {
             $action = (string) $request->getPost('action');
@@ -28,7 +29,7 @@ class JamPresensi extends BaseController
                     return redirect()->back();
                 }
 
-                $db->table('jam_presensi')->where('id', $id)->update([
+                $model->update($id, [
                     'jam_masuk'       => $jamMasuk,
                     'toleransi_menit' => (int) $toleransi,
                     'jam_pulang'      => $jamPulang,
@@ -37,10 +38,10 @@ class JamPresensi extends BaseController
                 $session->setFlashdata('success', 'Pengaturan jam presensi berhasil disimpan.');
             } elseif ($action === 'toggle') {
                 $id = post_str('id', 36);
-                $jam = $db->table('jam_presensi')->select('id, is_active')->where('id', $id)->get()->getRowArray();
+                $jam = $model->select('id, is_active')->find($id);
                 if ($jam) {
                     $newStatus = (int) $jam['is_active'] === 1 ? 0 : 1;
-                    $db->table('jam_presensi')->where('id', $id)->update(['is_active' => $newStatus]);
+                    $model->update($id, ['is_active' => $newStatus]);
                     log_audit('TOGGLE_JAM_PRESENSI', $newStatus ? 'Mengaktifkan jam presensi' : 'Menonaktifkan jam presensi');
                     $session->setFlashdata('success', $newStatus ? 'Jam presensi diaktifkan.' : 'Jam presensi dinonaktifkan.');
                 }
@@ -49,12 +50,10 @@ class JamPresensi extends BaseController
             return redirect()->to(site_url('admin/jam-presensi'));
         }
 
-        $jamList = $db->table('jam_presensi')->orderBy('jam_masuk', 'ASC')->get()->getResultArray();
-
         return view('admin/jam_presensi', [
             'title'     => 'Jam Presensi - Sikha',
             'pageTitle' => 'Jam Presensi',
-            'jamList'   => $jamList,
+            'jamList'   => $model->listAll(),
         ]);
     }
 }

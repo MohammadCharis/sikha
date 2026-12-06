@@ -3,14 +3,17 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\KelasModel;
+use App\Models\UserModel;
 
 class Kelas extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
         $request = $this->request;
         $session = session();
+        $kelasModel = new KelasModel();
+        $userModel = new UserModel();
 
         if (strtolower($request->getMethod()) === 'post' && $request->getPost('action') !== null) {
             $action = (string) $request->getPost('action');
@@ -22,31 +25,21 @@ class Kelas extends BaseController
 
                 if ($nama === '') { $session->setFlashdata('error', 'Nama kelas wajib diisi.'); return redirect()->back(); }
                 if (! preg_match('/^[a-zA-Z0-9\s\-]+$/', $nama)) { $session->setFlashdata('error', 'Nama kelas tidak boleh mengandung karakter khusus.'); return redirect()->back(); }
-
-                $dup = $db->table('kelas')->select('id')->where('nama', $nama);
-                if ($id !== '') {
-                    $dup->where('id !=', $id);
-                }
-                if ($dup->get()->getRowArray()) { $session->setFlashdata('error', 'Nama kelas sudah digunakan.'); return redirect()->back(); }
+                if ($kelasModel->nameExists($nama, $id ?: null)) { $session->setFlashdata('error', 'Nama kelas sudah digunakan.'); return redirect()->back(); }
 
                 if ($waliKelasId) {
-                    $guru = $db->table('users')->select('id')->where('id', $waliKelasId)->where('role', 'GURU')->where('is_active', 1)->get()->getRowArray();
+                    $guru = $userModel->where(['id' => $waliKelasId, 'role' => 'GURU', 'is_active' => 1])->first();
                     if (! $guru) { $session->setFlashdata('error', 'Wali kelas tidak valid.'); return redirect()->back(); }
-
-                    $kelasLain = $db->table('kelas')->select('id')->where('wali_kelas_id', $waliKelasId);
-                    if ($id !== '') {
-                        $kelasLain->where('id !=', $id);
-                    }
-                    if ($kelasLain->get()->getRowArray()) { $session->setFlashdata('error', 'Guru tersebut sudah menjadi wali kelas lain.'); return redirect()->back(); }
+                    if ($kelasModel->waliAssignedToOther($waliKelasId, $id ?: null)) { $session->setFlashdata('error', 'Guru tersebut sudah menjadi wali kelas lain.'); return redirect()->back(); }
                 }
 
                 if ($action === 'add') {
-                    $db->query('INSERT INTO kelas (id, nama, wali_kelas_id) VALUES (UUID(), ?, ?)', [$nama, $waliKelasId]);
+                    $kelasModel->insert(['nama' => $nama, 'wali_kelas_id' => $waliKelasId]);
                     log_audit('CREATE_KELAS', "Menambah kelas $nama");
                     $session->setFlashdata('success', "Kelas $nama berhasil ditambahkan.");
                 } else {
                     if ($id === '') { $session->setFlashdata('error', 'Kelas tidak ditemukan.'); return redirect()->back(); }
-                    $db->table('kelas')->where('id', $id)->update(['nama' => $nama, 'wali_kelas_id' => $waliKelasId]);
+                    $kelasModel->update($id, ['nama' => $nama, 'wali_kelas_id' => $waliKelasId]);
                     log_audit('UPDATE_KELAS', "Mengubah kelas $nama");
                     $session->setFlashdata('success', "Kelas $nama berhasil diperbarui.");
                 }
@@ -56,32 +49,25 @@ class Kelas extends BaseController
 
             if ($action === 'delete') {
                 $id = post_str('id', 36);
-                $kelas = $db->table('kelas')->select('id, nama')->where('id', $id)->get()->getRowArray();
+                $kelas = $kelasModel->select('id, nama')->find($id);
                 if (! $kelas) { $session->setFlashdata('error', 'Kelas tidak ditemukan.'); return redirect()->back(); }
 
-                $jumlahSiswa = (int) $db->table('siswa')->where('kelas_id', $id)->countAllResults();
+                $jumlahSiswa = (new \App\Models\SiswaModel())->where('kelas_id', $id)->countAllResults();
                 if ($jumlahSiswa > 0) { $session->setFlashdata('error', 'Kelas tidak dapat dihapus karena masih memiliki siswa.'); return redirect()->back(); }
 
-                $db->table('kelas')->where('id', $id)->delete();
+                $kelasModel->delete($id);
                 log_audit('DELETE_KELAS', "Menghapus kelas {$kelas['nama']}");
                 $session->setFlashdata('success', "Kelas {$kelas['nama']} berhasil dihapus.");
                 return redirect()->to(site_url('admin/kelas'));
             }
         }
 
-        $kelasList = $db->query('
-            SELECT k.*, u.nama as wali_kelas_nama, (SELECT COUNT(*) FROM siswa s WHERE s.kelas_id = k.id AND s.is_active = 1) as jumlah_siswa
-            FROM kelas k
-            LEFT JOIN users u ON k.wali_kelas_id = u.id
-            ORDER BY k.nama
-        ')->getResultArray();
-        $guruList = $db->table('users')->select('id, nama')->where('role', 'GURU')->where('is_active', 1)->orderBy('nama', 'ASC')->get()->getResultArray();
-
+        $kelasList = $kelasModel->listWithWali();
         return view('admin/kelas', [
-            'title'     => 'Data Kelas - Sikha',
-            'pageTitle' => 'Data Kelas',
+            'title'      => 'Data Kelas - Sikha',
+            'pageTitle'  => 'Data Kelas',
             'kelasList'  => $kelasList,
-            'guruList'   => $guruList,
+            'guruList'   => $userModel->activeGuruList(),
             'totalKelas' => count($kelasList),
         ]);
     }

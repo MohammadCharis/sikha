@@ -3,14 +3,17 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\PresensiModel;
+use App\Models\TahunAjaranModel;
 
 class TahunAjaran extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
         $request = $this->request;
         $session = session();
+        $model = new TahunAjaranModel();
+        $presensiModel = new PresensiModel();
 
         if (strtolower($request->getMethod()) === 'post' && $request->getPost('action') !== null) {
             $action = (string) $request->getPost('action');
@@ -23,49 +26,34 @@ class TahunAjaran extends BaseController
                 $aktif = $request->getPost('is_active') !== null ? 1 : 0;
                 $id = post_str('id', 36);
 
-                if ($tahun === '' || ! preg_match('/^\d{4}\/\d{4}$/', $tahun)) {
-                    $session->setFlashdata('error', 'Format tahun ajaran harus seperti 2025/2026.');
-                    return redirect()->back();
-                }
+                if ($tahun === '' || ! preg_match('/^\d{4}\/\d{4}$/', $tahun)) { $session->setFlashdata('error', 'Format tahun ajaran harus seperti 2025/2026.'); return redirect()->back(); }
                 [$startYear, $endYear] = array_map('intval', explode('/', $tahun));
-                if ($endYear !== $startYear + 1) {
-                    $session->setFlashdata('error', 'Tahun ajaran harus berurutan, contoh 2025/2026.');
-                    return redirect()->back();
-                }
+                if ($endYear !== $startYear + 1) { $session->setFlashdata('error', 'Tahun ajaran harus berurutan, contoh 2025/2026.'); return redirect()->back(); }
                 if (! in_array($semester, ['GANJIL', 'GENAP'], true)) { $session->setFlashdata('error', 'Semester tidak valid.'); return redirect()->back(); }
                 if (! is_valid_date($tanggalMulai) || ! is_valid_date($tanggalSelesai)) { $session->setFlashdata('error', 'Tanggal mulai/selesai tidak valid.'); return redirect()->back(); }
                 if ($tanggalSelesai < $tanggalMulai) { $session->setFlashdata('error', 'Tanggal selesai harus setelah tanggal mulai.'); return redirect()->back(); }
-
-                $dup = $db->table('tahun_ajaran')->select('id')->where('tahun', $tahun)->where('semester', $semester);
-                if ($id !== '') {
-                    $dup->where('id !=', $id);
-                }
-                if ($dup->get()->getRowArray()) { $session->setFlashdata('error', 'Tahun ajaran/semester sudah ada.'); return redirect()->back(); }
+                if ($model->existsForSemester($tahun, $semester, $id ?: null)) { $session->setFlashdata('error', 'Tahun ajaran/semester sudah ada.'); return redirect()->back(); }
 
                 $data = [
-                    'tahun'          => $tahun,
-                    'semester'       => $semester,
-                    'tanggal_mulai'  => $tanggalMulai,
-                    'tanggal_selesai'=> $tanggalSelesai,
-                    'is_active'      => $aktif,
+                    'tahun' => $tahun,
+                    'semester' => $semester,
+                    'tanggal_mulai' => $tanggalMulai,
+                    'tanggal_selesai' => $tanggalSelesai,
+                    'is_active' => $aktif,
                 ];
 
+                $db = db_connect();
                 $db->transStart();
                 if ($aktif) {
-                    $q = $db->table('tahun_ajaran')->set('is_active', 0);
-                    if ($id !== '') $q->where('id !=', $id);
-                    $q->update();
+                    $model->deactivateOthers($id ?: null);
                 }
-
                 if ($action === 'add') {
-                    $db->query('INSERT INTO tahun_ajaran (id, tahun, semester, tanggal_mulai, tanggal_selesai, is_active) VALUES (UUID(), ?, ?, ?, ?, ?)', [
-                        $tahun, $semester, $tanggalMulai, $tanggalSelesai, $aktif,
-                    ]);
+                    $model->insert($data);
                     log_audit('CREATE_TAHUN_AJARAN', "Menambah tahun ajaran $tahun $semester");
                     $session->setFlashdata('success', "Tahun ajaran $tahun $semester berhasil ditambahkan.");
                 } else {
                     if ($id === '') { $session->setFlashdata('error', 'Tahun ajaran tidak ditemukan.'); return redirect()->back(); }
-                    $db->table('tahun_ajaran')->where('id', $id)->update($data);
+                    $model->update($id, $data);
                     log_audit('UPDATE_TAHUN_AJARAN', "Mengubah tahun ajaran $tahun $semester");
                     $session->setFlashdata('success', "Tahun ajaran $tahun $semester berhasil diperbarui.");
                 }
@@ -76,24 +64,21 @@ class TahunAjaran extends BaseController
 
             if ($action === 'delete') {
                 $id = post_str('id', 36);
-                $ta = $db->table('tahun_ajaran')->select('id, tahun, semester, is_active')->where('id', $id)->get()->getRowArray();
+                $ta = $model->select('id, tahun, semester, is_active')->find($id);
                 if (! $ta) { $session->setFlashdata('error', 'Tahun ajaran tidak ditemukan.'); return redirect()->back(); }
                 if ((int) $ta['is_active'] === 1) { $session->setFlashdata('error', 'Tahun ajaran aktif tidak dapat dihapus.'); return redirect()->back(); }
-                $jumlahPresensi = (int) $db->table('presensi')->where('tahun_ajaran_id', $id)->countAllResults();
-                if ($jumlahPresensi > 0) { $session->setFlashdata('error', 'Tahun ajaran tidak dapat dihapus karena sudah dipakai data presensi.'); return redirect()->back(); }
-                $db->table('tahun_ajaran')->where('id', $id)->delete();
+                if ($presensiModel->countForTahunAjaran($id) > 0) { $session->setFlashdata('error', 'Tahun ajaran tidak dapat dihapus karena sudah dipakai data presensi.'); return redirect()->back(); }
+                $model->delete($id);
                 log_audit('DELETE_TAHUN_AJARAN', "Menghapus tahun ajaran {$ta['tahun']} {$ta['semester']}");
                 $session->setFlashdata('success', "Tahun ajaran {$ta['tahun']} {$ta['semester']} berhasil dihapus.");
                 return redirect()->to(site_url('admin/tahun-ajaran'));
             }
         }
 
-        $tahunList = $db->table('tahun_ajaran')->orderBy('is_active', 'DESC')->orderBy('tahun', 'DESC')->orderBy('semester', 'ASC')->get()->getResultArray();
-
         return view('admin/tahun_ajaran', [
             'title'     => 'Tahun Ajaran - Sikha',
             'pageTitle' => 'Tahun Ajaran',
-            'tahunList' => $tahunList,
+            'tahunList' => $model->listAll(),
         ]);
     }
 }
