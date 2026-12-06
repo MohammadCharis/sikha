@@ -32,7 +32,7 @@
                     <div class="mb-4">
                         <label class="label">Username<span class="required">*</span></label>
                         <input type="text" class="input<?= isset($errors['username']) ? ' input-error' : '' ?>" name="username" value="<?= e($username ?? '') ?>" placeholder="Masukkan username" maxlength="100" autofocus autocomplete="username">
-                        <p class="text-sm text-muted mt-1">Minimal 5 karakter, hanya huruf, angka, dan underscore.</p>
+                        <p class="text-xs text-muted mt-1">Minimal 5 karakter, hanya huruf, angka, dan underscore.</p>
                     </div>
 
                     <div class="mb-4">
@@ -43,7 +43,7 @@
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" id="eyeIcon"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>
                             </button>
                         </div>
-                        <p class="text-sm text-muted mt-1">Minimal 8 karakter, mengandung huruf dan angka, tanpa spasi.</p>
+                        <p class="text-xs text-muted mt-1">Minimal 8 karakter, mengandung huruf dan angka, tanpa spasi.</p>
                     </div>
 
                     <button type="submit" class="btn btn-primary w-full h-10 px-4 text-sm rounded-lg gap-2" id="btnSubmit">
