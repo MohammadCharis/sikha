@@ -3,7 +3,6 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
-use App\Models\KelasModel;
 use App\Models\PresensiModel;
 
 class Laporan extends BaseController
@@ -25,7 +24,7 @@ class Laporan extends BaseController
         if (! in_array($status, ['', 'HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALFA'], true)) $status = '';
 
         $presensiModel = new PresensiModel();
-        $rows = $presensiModel->reportRows($startDate, $endDate, $kelasId ?: null, $status, $export === 'excel' ? null : 500);
+        $rows = $presensiModel->reportRows($startDate, $endDate, $kelasId ?: null, $status);
 
         if ($export === 'excel') {
             $body = "\xEF\xBB\xBF<meta charset='UTF-8'><table border='1'><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Jam Datang</th><th>Jam Pulang</th><th>Keterangan</th></tr>";

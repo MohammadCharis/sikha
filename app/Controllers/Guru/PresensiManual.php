@@ -95,8 +95,7 @@ class PresensiManual extends BaseController
             return redirect()->to(site_url('guru/presensi-manual?kelas_id=' . rawurlencode($kelas['id'])));
         }
 
-        $siswaList = $db = db_connect();
-        $siswaList = $db->query(
+        $siswaList = db_connect()->query(
             "SELECT s.id, s.nama, s.nis, p.status, p.keterangan
              FROM siswa s
              LEFT JOIN presensi p ON s.id = p.siswa_id AND p.tanggal = ?
