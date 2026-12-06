@@ -3,14 +3,15 @@
 namespace App\Controllers\Guru;
 
 use App\Controllers\BaseController;
+use App\Models\KelasModel;
+use App\Models\PresensiModel;
 
 class Laporan extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
         $userId = (string) session()->get('user_id');
-        $kelas = $db->table('kelas')->select('id, nama')->where('wali_kelas_id', $userId)->get()->getRowArray();
+        $kelas = (new KelasModel())->findByWali($userId);
         if (! $kelas) {
             session()->setFlashdata('error', 'Anda belum terdaftar sebagai wali kelas.');
             return redirect()->to(site_url('guru/dashboard'));
@@ -25,17 +26,11 @@ class Laporan extends BaseController
         }
 
         $export = get_str('export', 20);
-        $params = [$kelas['id'], $startDate, $endDate];
-        $sql = "SELECT p.*, s.nama as nama_siswa, s.nis, k.nama as nama_kelas
-                FROM presensi p
-                JOIN siswa s ON p.siswa_id = s.id
-                JOIN kelas k ON s.kelas_id = k.id
-                WHERE s.kelas_id = ? AND p.tanggal BETWEEN ? AND ?
-                ORDER BY p.tanggal DESC, s.nama ASC";
+        $rows = (new PresensiModel())->reportRowsForKelas($kelas['id'], $startDate, $endDate);
 
         if ($export === 'excel') {
             $body = "\xEF\xBB\xBF<meta charset='UTF-8'><table border='1'><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Jam Datang</th><th>Jam Pulang</th><th>Keterangan</th></tr>";
-            foreach ($db->query($sql, $params)->getResultArray() as $r) {
+            foreach ($rows as $r) {
                 $body .= '<tr><td>'.excel_cell($r['tanggal']).'</td><td>'.excel_cell($r['nis']).'</td><td>'.excel_cell($r['nama_siswa']).'</td><td>'.excel_cell($r['nama_kelas']).'</td><td>'.excel_cell($r['status']).'</td><td>'.excel_cell($r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '').'</td><td>'.excel_cell($r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '').'</td><td>'.excel_cell($r['keterangan'] ?? '').'</td></tr>';
             }
             $body .= '</table>';
@@ -44,13 +39,11 @@ class Laporan extends BaseController
                 ->setBody($body);
         }
 
-        $presensiList = $db->query($sql, $params)->getResultArray();
-
         return view('guru/laporan', [
             'title'         => 'Laporan Guru - Sikha',
             'pageTitle'     => 'Laporan',
             'kelas'         => $kelas,
-            'presensiList'  => $presensiList,
+            'presensiList'  => $rows,
             'bulan'         => $bulan,
             'tahun'         => $tahun,
             'tanggal_mulai' => $tanggalMulai,

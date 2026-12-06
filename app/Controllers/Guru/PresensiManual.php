@@ -3,17 +3,21 @@
 namespace App\Controllers\Guru;
 
 use App\Controllers\BaseController;
+use App\Models\KelasModel;
+use App\Models\PresensiModel;
+use App\Models\TahunAjaranModel;
 
 class PresensiManual extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
         $request = $this->request;
         $session = session();
         $userId = (string) $session->get('user_id');
+        $kelasModel = new KelasModel();
+        $presensiModel = new PresensiModel();
 
-        $allKelas = $db->table('kelas')->select('id, nama')->where('wali_kelas_id', $userId)->orderBy('nama', 'ASC')->get()->getResultArray();
+        $allKelas = $kelasModel->where('wali_kelas_id', $userId)->orderBy('nama', 'ASC')->findAll();
         $waliKelas = $allKelas[0] ?? null;
         $waliKelasId = $waliKelas['id'] ?? null;
         $waliKelasNama = $waliKelas['nama'] ?? null;
@@ -32,14 +36,13 @@ class PresensiManual extends BaseController
         $nowTime = date('H:i:s');
 
         if (strtolower($request->getMethod()) === 'post' && $request->getPost('presensi_data') !== null) {
-            $rawPresensi = (string) ($request->getPost('presensi_data') ?? '');
-            $presensiData = json_decode($rawPresensi, true);
-
-            $tahunAjaran = $db->table('tahun_ajaran')->select('id')->where('is_active', 1)->get()->getRowArray();
+            $presensiData = json_decode((string) ($request->getPost('presensi_data') ?? ''), true);
+            $tahunAjaran = (new TahunAjaranModel())->active();
             $tahunAjaranId = $tahunAjaran['id'] ?? null;
             if (! $tahunAjaranId) { $session->setFlashdata('error', 'Tahun ajaran aktif belum diatur.'); return redirect()->back(); }
 
             $allowedStatuses = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALFA'];
+            $db = db_connect();
             $db->transStart();
             try {
                 if (is_array($presensiData)) {
@@ -49,19 +52,25 @@ class PresensiManual extends BaseController
                         $status = $item['status'] ?? 'HADIR';
                         $keterangan = is_string($item['keterangan'] ?? null) ? trim((string) $item['keterangan']) : '';
                         $keterangan = function_exists('mb_substr') ? mb_substr($keterangan, 0, 500) : substr($keterangan, 0, 500);
-
                         if (! is_string($siswaId) || ! in_array($status, $allowedStatuses, true)) continue;
-                        $allowed = $db->table('siswa')->select('id')->where('id', $siswaId)->where('kelas_id', $kelas['id'])->where('is_active', 1)->get()->getRowArray();
+
+                        $allowed = $db->table('siswa')->select('id')->where(['id' => $siswaId, 'kelas_id' => $kelas['id'], 'is_active' => 1])->get()->getRowArray();
                         if (! $allowed) continue;
 
-                        $existing = $db->table('presensi')->select('id')->where('siswa_id', $siswaId)->where('tanggal', $today)->get()->getRowArray();
+                        $existing = $presensiModel->findBySiswaTanggal($siswaId, $today);
                         if ($existing) {
-                            $db->table('presensi')->where('id', $existing['id'])->update(['status' => $status, 'keterangan' => $keterangan ?: null, 'metode' => 'manual']);
+                            $presensiModel->update($existing['id'], ['status' => $status, 'keterangan' => $keterangan ?: null, 'metode' => 'manual']);
                         } else {
-                            $db->query(
-                                "INSERT INTO presensi (id, siswa_id, kelas_id, tahun_ajaran_id, tanggal, status, keterangan, jam_datang, metode) VALUES (UUID(), ?, ?, ?, ?, ?, ?, ?, 'manual')",
-                                [$siswaId, $kelas['id'], $tahunAjaranId, $today, $status, $keterangan ?: null, $nowTime]
-                            );
+                            $presensiModel->insert([
+                                'siswa_id' => $siswaId,
+                                'kelas_id' => $kelas['id'],
+                                'tahun_ajaran_id' => $tahunAjaranId,
+                                'tanggal' => $today,
+                                'status' => $status,
+                                'keterangan' => $keterangan ?: null,
+                                'jam_datang' => $nowTime,
+                                'metode' => 'manual',
+                            ]);
                         }
                     }
                 }
@@ -86,6 +95,7 @@ class PresensiManual extends BaseController
             return redirect()->to(site_url('guru/presensi-manual?kelas_id=' . rawurlencode($kelas['id'])));
         }
 
+        $siswaList = $db = db_connect();
         $siswaList = $db->query(
             "SELECT s.id, s.nama, s.nis, p.status, p.keterangan
              FROM siswa s
