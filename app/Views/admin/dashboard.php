@@ -34,12 +34,12 @@
                 <div class="flex items-center gap-2 text-sm font-semibold text-muted"><div class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span><span>Pekan Ini</span></div></div>
             </div>
             <?php
-            $points = []; $labels = []; $chartW = 500; $chartH = 150; $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 30; $paddingRight = 10;
+            $points = []; $labels = []; $chartW = 500; $chartH = 150; $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 45; $paddingRight = 30;
             $plotW = $chartW - $paddingLeft - $paddingRight; $plotH = $chartH - $paddingTop - $paddingBottom; $count = count($trenData);
             foreach ($trenData as $i => $d) { $x = $paddingLeft + ($i / max($count - 1, 1)) * $plotW; $y = $paddingTop + ((100 - $d['value']) / 100) * $plotH; $points[] = "$x,$y"; $labels[] = ['x' => $x, 'label' => $d['week']]; }
             $pathD = 'M ' . implode(' L ', $points);
             ?>
-            <div class="relative w-full flex-1">
+            <div class="relative w-full flex-1 overflow-visible">
                 <svg viewBox="0 0 <?= $chartW ?> <?= $chartH ?>" class="w-full h-full">
                     <?php foreach ([20, 50, 80] as $pct): $gy = $paddingTop + ((100 - $pct) / 100) * $plotH; ?>
                     <line x1="<?= $paddingLeft ?>" y1="<?= $gy ?>" x2="<?= $chartW - $paddingRight ?>" y2="<?= $gy ?>" stroke="#E7E7EE" stroke-width="1" stroke-dasharray="3 3"/>
@@ -52,19 +52,21 @@
             </div>
         </div>
 
-        <div class="card p-4 flex flex-col justify-between" style="height:260px;">
-            <div class="flex-1 flex flex-col justify-center">
-                <h3 class="text-sm font-bold mb-3">Metode &amp; Distribusi</h3>
-                <div class="space-y-3">
-                    <?php foreach ([['Metode: Scan Kartu QR', $pctScan, 'bg-primary'], ['Metode: Presensi Manual', $pctManual, 'bg-secondary'], ['Laki-laki', $pctLaki, 'bg-success'], ['Perempuan', $pctPerempuan, 'bg-primary-light']] as [$label, $pct, $bar]): ?>
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-sm"><span class="font-semibold text-muted"><?= e($label) ?></span><span class="font-bold tabular-nums"><?= $pct ?>%</span></div>
-                        <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full <?= $bar ?>" style="width:<?= $pct ?>%;"></div></div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
+<div class="card p-4 flex flex-col justify-between" style="height:260px;">
+    <div class="flex items-center justify-between shrink-0 mb-2">
+        <h3 class="text-sm font-bold">Metode &amp; Distribusi</h3>
+    </div>
+    <div class="flex-1 flex flex-col justify-center">
+        <div class="space-y-3">
+            <?php foreach ([['Metode: Scan Kartu QR', $pctScan, 'bg-primary'], ['Metode: Presensi Manual', $pctManual, 'bg-secondary'], ['Laki-laki', $pctLaki, 'bg-success'], ['Perempuan', $pctPerempuan, 'bg-primary-light']] as [$label, $pct, $bar]): ?>
+            <div class="space-y-1">
+                <div class="flex items-center justify-between text-sm"><span class="font-semibold text-muted"><?= e($label) ?></span><span class="font-bold tabular-nums"><?= $pct ?>%</span></div>
+                <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full <?= $bar ?>" style="width:<?= $pct ?>%;"></div></div>
             </div>
+            <?php endforeach; ?>
         </div>
+    </div>
+</div>
     </div>
 </div>
 <?= $this->endSection() ?>
