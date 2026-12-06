@@ -120,3 +120,72 @@ function excel_cell(mixed $value): string
     }
     return e($value);
 }
+
+function presensi_excel_html(array $rows, string $nameKey, string $title, string $periode, string $kelasLabel): string
+{
+    $statusStyle = [
+        'HADIR'     => ['#DCFCE7', '#166534'],
+        'TERLAMBAT' => ['#FEF3C7', '#92400E'],
+        'IZIN'      => ['#DBEAFE', '#1E40AF'],
+        'SAKIT'     => ['#EDE9FE', '#5B21B6'],
+        'ALFA'      => ['#FEE2E2', '#991B1B'],
+    ];
+
+    $count = array_fill_keys(array_keys($statusStyle), 0);
+    foreach ($rows as $r) {
+        if (isset($count[$r['status']])) {
+            $count[$r['status']]++;
+        }
+    }
+    $rekap = [];
+    foreach ($count as $k => $v) {
+        $rekap[] = ucfirst(strtolower($k)) . ': ' . $v;
+    }
+
+    $border = 'border:1px solid #CBD5E1;';
+    $base   = "font-family:Calibri,Arial,sans-serif;font-size:11pt;vertical-align:middle;padding:4px 8px;$border";
+    $text   = "mso-number-format:'\\@';"; // paksa format teks (NIS/jam tidak diubah Excel)
+
+    $html  = "\xEF\xBB\xBF<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">";
+    $html .= '<head><meta charset="UTF-8">';
+    $html .= '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>'
+           . '<x:Name>Laporan</x:Name><x:WorksheetOptions><x:DisplayGridlines>false</x:DisplayGridlines>'
+           . '<x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>5</x:SplitHorizontal><x:TopRowBottomPane>5</x:TopRowBottomPane>'
+           . '</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
+    $html .= '</head><body><table style="border-collapse:collapse;">';
+    $html .= '<col width="90"><col width="110"><col width="220"><col width="100"><col width="100"><col width="90"><col width="90"><col width="260">';
+
+    $html .= '<tr><td colspan="8" style="font-family:Calibri,Arial;font-size:16pt;font-weight:bold;color:#1E293B;height:30px;">' . e($title) . '</td></tr>';
+    $html .= '<tr><td colspan="8" style="font-family:Calibri,Arial;font-size:10pt;color:#64748B;">Kelas: ' . e($kelasLabel) . ' | Periode: ' . e($periode) . ' | Total data: ' . count($rows) . '</td></tr>';
+    $html .= '<tr><td colspan="8" style="font-family:Calibri,Arial;font-size:10pt;color:#64748B;">' . e(implode(' | ', $rekap)) . '</td></tr>';
+    $html .= '<tr><td colspan="8" style="height:8px;"></td></tr>';
+
+    $html .= '<tr>';
+    foreach (['Tanggal', 'NIS', 'Nama', 'Kelas', 'Status', 'Jam Datang', 'Jam Pulang', 'Keterangan'] as $h) {
+        $html .= '<th style="background:#4F46E5;color:#FFFFFF;font-family:Calibri,Arial;font-size:11pt;height:28px;text-align:center;' . $border . '">' . $h . '</th>';
+    }
+    $html .= '</tr>';
+
+    foreach ($rows as $i => $r) {
+        $bg     = $i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+        $status = (string) $r['status'];
+        [$sbg, $sfg] = $statusStyle[$status] ?? ['#F1F5F9', '#334155'];
+
+        $tanggal = $r['tanggal'] ? date('d/m/Y', strtotime($r['tanggal'])) : '';
+        $datang  = $r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '';
+        $pulang  = $r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '';
+
+        $html .= '<tr>'
+            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . e($tanggal) . '</td>'
+            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . excel_cell($r['nis']) . '</td>'
+            . '<td style="' . $base . "background:$bg;\">" . excel_cell($r[$nameKey]) . '</td>'
+            . '<td style="' . $base . "background:$bg;text-align:center;\">" . excel_cell($r['nama_kelas']) . '</td>'
+            . '<td style="' . $base . "background:$sbg;color:$sfg;font-weight:bold;text-align:center;\">" . e($status) . '</td>'
+            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . e($datang) . '</td>'
+            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . e($pulang) . '</td>'
+            . '<td style="' . $base . "background:$bg;\">" . excel_cell($r['keterangan'] ?? '') . '</td>'
+            . '</tr>';
+    }
+
+    return $html . '</table></body></html>';
+}

@@ -28,15 +28,14 @@ class Laporan extends BaseController
         $rows = $presensiModel->reportRows($startDate, $endDate, $kelasId ?: null, $status);
 
         if ($export === 'excel') {
-            $body = "\xEF\xBB\xBF<meta charset='UTF-8'><table border='1'><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Jam Datang</th><th>Jam Pulang</th><th>Keterangan</th></tr>";
-            foreach ($rows as $r) {
-                $body .= '<tr><td>'.excel_cell($r['tanggal']).'</td><td>'.excel_cell($r['nis']).'</td><td>'.excel_cell($r['nama']).'</td><td>'.excel_cell($r['nama_kelas']).'</td><td>'.excel_cell($r['status']).'</td><td>'.excel_cell($r['jam_datang'] ? date('H:i', strtotime($r['jam_datang'])) : '').'</td><td>'.excel_cell($r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '').'</td><td>'.excel_cell($r['keterangan'] ?? '').'</td></tr>';
-            }
-            $body .= '</table>';
-            return $this->response->setHeader('Content-Type', 'application/vnd.ms-excel; charset=UTF-8')
-                ->setHeader('Content-Disposition', 'attachment; filename="laporan_presensi_' . $bulan . '_' . $tahun . '.xls"')
-                ->setBody($body);
-        }
+    $periode = date('d/m/Y', strtotime($startDate)) . ' - ' . date('d/m/Y', strtotime($endDate));
+    $kelasLabel = ($kelasId && $rows) ? $rows[0]['nama_kelas'] : 'Semua Kelas';
+    $xlsx = \App\Libraries\PresensiXlsx::build($rows, 'nama', 'Laporan Presensi Siswa', $periode, $kelasLabel);
+    return $this->response
+        ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        ->setHeader('Content-Disposition', 'attachment; filename="laporan_presensi_' . $bulan . '_' . $tahun . '.xlsx"')
+        ->setBody($xlsx);
+}
 
         return view('admin/laporan', [
             'title'        => 'Laporan - Sikha',
