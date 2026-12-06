@@ -1,0 +1,26 @@
+# Rahasia / konfigurasi lokal
+.env
+.env.*
+!env
+
+# Dependency (dipasang ulang dengan composer install)
+/vendor/
+
+# File runtime CodeIgniter
+/writable/cache/*
+/writable/logs/*
+/writable/session/*
+/writable/debugbar/*
+/writable/uploads/*
+!/writable/**/index.html
+!/writable/.htaccess
+
+# QR hasil generate & sampah phpqrcode
+/public/assets/qr/*.png
+/third_party/phpqrcode/*.tmp-errors.txt
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
