@@ -71,68 +71,10 @@ function qr_asset_url(string $code): string
     return base_url('assets/qr/' . $code . '.png');
 }
 
-function old_value(string $key, mixed $default = ''): mixed
-{
-    $post = service('request')->getPost($key);
-    return $post !== null ? $post : $default;
-}
 
-function pdo_conn(): PDO
-{
-    static $pdo = null;
-    if ($pdo instanceof PDO) {
-        return $pdo;
-    }
-    $config = config('Database')->default;
-    $host = $config['hostname'];
-    $port = (string) $config['port'];
-    $db   = $config['database'];
-    $user = $config['username'];
-    $pass = $config['password'];
-    $charset = $config['charset'] ?? 'utf8mb4';
-    $dsn = "mysql:host={$host};port={$port};dbname={$db};charset={$charset}";
-    $options = [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ];
-    if (is_array($config['encrypt'] ?? null) && ! empty($config['encrypt']['ssl_ca'])) {
-        $ca = $config['encrypt']['ssl_ca'];
-        if (is_file($ca)) {
-            if (defined('Pdo\\Mysql::ATTR_SSL_CA')) {
-                $options[\Pdo\Mysql::ATTR_SSL_CA] = $ca;
-                $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
-            } else {
-                $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
-                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
-            }
-        }
-    }
-    if (! empty($config['pConnect'])) {
-        $options[PDO::ATTR_PERSISTENT] = true;
-    }
-    $pdo = new PDO($dsn, $user, $pass, $options);
-    return $pdo;
-}
 
-function db_now(): string
-{
-    return date('Y-m-d H:i:s');
-}
 
-function app_base_path(): string
-{
-    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-    $base = rtrim(str_replace('\\', '/', dirname($script)), '/.');
-    return $base === '/' ? '' : $base;
-}
 
-function app_url(string $path = ''): string
-{
-    $base = rtrim((string) config('App')->baseURL, '/');
-    $path = ltrim($path, '/');
-    return $path === '' ? $base . '/' : $base . '/' . $path;
-}
 
 function month_name_id(int $month): string
 {
