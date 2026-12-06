@@ -78,7 +78,7 @@
                     <?php foreach ($kelasList as $k): ?>
 
 
-                    <option value="<?= e($k['id']) ?>" <?= $kelas_id === $k['id'] ? 'selected' : '' ?>><?= e($k['nama_kelas']) ?></option>
+                    <option value="<?= e($k['id']) ?>" <?= $kelas_id === $k['id'] ? 'selected' : '' ?>><?= e($k['nama']) ?></option>
 
 
                     <?php endforeach; ?>

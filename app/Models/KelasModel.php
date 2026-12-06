@@ -7,6 +7,16 @@ class KelasModel extends BaseUuidModel
     protected $table = 'kelas';
     protected $primaryKey = 'id';
     protected $allowedFields = ['nama', 'wali_kelas_id'];
+    protected $validationRules = [
+        'nama' => 'required|max_length[100]|is_unique[kelas.nama]',
+    ];
+    protected $validationMessages = [
+        'nama' => [
+            'required'   => 'Nama kelas wajib diisi.',
+            'max_length' => 'Nama kelas maksimal 100 karakter.',
+            'is_unique'  => 'Nama kelas sudah digunakan.',
+        ],
+    ];
 
     public function listWithWali(): array
     {

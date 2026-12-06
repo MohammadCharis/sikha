@@ -7,6 +7,27 @@ class PresensiModel extends BaseUuidModel
     protected $table = 'presensi';
     protected $primaryKey = 'id';
     protected $allowedFields = ['siswa_id','kelas_id','tahun_ajaran_id','tanggal','status','metode','jam_datang','jam_pulang','keterangan'];
+    protected $validationRules = [
+        'siswa_id'     => 'required',
+        'kelas_id'     => 'required',
+        'tahun_ajaran_id' => 'permit_empty',
+        'tanggal'      => 'required|valid_date',
+        'status'       => 'required|in_list[HADIR,TERLAMBAT,IZIN,SAKIT,ALFA]',
+        'metode'       => 'required',
+    ];
+    protected $validationMessages = [
+        'siswa_id' => ['required' => 'Siswa wajib dipilih.'],
+        'kelas_id' => ['required' => 'Kelas wajib dipilih.'],
+        'tanggal' => [
+            'required' => 'Tanggal wajib diisi.',
+            'valid_date' => 'Tanggal tidak valid.',
+        ],
+        'status' => [
+            'required' => 'Status wajib dipilih.',
+            'in_list'  => 'Status tidak valid.',
+        ],
+        'metode' => ['required' => 'Metode presensi wajib diisi.'],
+    ];
 
     public function listForDate(string $date, ?string $kelasId = null): array
     {

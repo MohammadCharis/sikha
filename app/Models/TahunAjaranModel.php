@@ -7,6 +7,31 @@ class TahunAjaranModel extends BaseUuidModel
     protected $table = 'tahun_ajaran';
     protected $primaryKey = 'id';
     protected $allowedFields = ['tahun', 'semester', 'tanggal_mulai', 'tanggal_selesai', 'is_active'];
+    protected $validationRules = [
+        'tahun'          => 'required|max_length[20]|regex_match[/^\d{4}\/\d{4}$/]',
+        'semester'       => 'required|in_list[GANJIL,GENAP]',
+        'tanggal_mulai'  => 'required|valid_date',
+        'tanggal_selesai'=> 'required|valid_date',
+    ];
+    protected $validationMessages = [
+        'tahun' => [
+            'required'      => 'Tahun ajaran wajib diisi.',
+            'max_length'    => 'Tahun ajaran maksimal 20 karakter.',
+            'regex_match'   => 'Format tahun ajaran harus 2025/2026.',
+        ],
+        'semester' => [
+            'required' => 'Semester wajib dipilih.',
+            'in_list'  => 'Semester harus GANJIL atau GENAP.',
+        ],
+        'tanggal_mulai' => [
+            'required' => 'Tanggal mulai wajib diisi.',
+            'valid_date' => 'Tanggal mulai tidak valid.',
+        ],
+        'tanggal_selesai' => [
+            'required' => 'Tanggal selesai wajib diisi.',
+            'valid_date' => 'Tanggal selesai tidak valid.',
+        ],
+    ];
 
     public function active(): ?array
     {

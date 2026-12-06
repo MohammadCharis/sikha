@@ -8,6 +8,16 @@ class AuditLogModel extends BaseUuidModel
     protected $primaryKey = 'id';
     protected $allowedFields = ['user_id', 'aksi', 'deskripsi', 'detail', 'ip', 'user_agent'];
     protected $useTimestamps = false;
+    protected $validationRules = [
+        'aksi'     => 'required|max_length[100]',
+        'deskripsi'=> 'permit_empty|max_length[255]',
+    ];
+    protected $validationMessages = [
+        'aksi' => [
+            'required' => 'Aksi wajib diisi.',
+            'max_length' => 'Aksi maksimal 100 karakter.',
+        ],
+    ];
 
     public function log(string $aksi, ?string $deskripsi = null, ?array $detail = null): void
     {
