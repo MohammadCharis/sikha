@@ -13,8 +13,10 @@
         "php": "^8.2",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "dompdf/dompdf": "^3.1",
         "laminas/laminas-escaper": "^2.18",
         "phpoffice/phpspreadsheet": "^5.12",
+        "phpoffice/phpword": "^1.4",
         "psr/log": "^3.0"
     },
     "require-dev": {

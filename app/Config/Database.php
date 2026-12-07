@@ -3,14 +3,12 @@
 namespace Config;
 
 use CodeIgniter\Database\Config;
-use PDO;
 
 class Database extends Config
 {
-    public string $filesPath = APPPATH . 'Database' . DIRECTORY_SEPARATOR;
+    public string $filesPath    = APPPATH . 'Database' . DIRECTORY_SEPARATOR;
     public string $defaultGroup = 'default';
-
-    public array $default = [
+    public array $default       = [
         'DSN'          => '',
         'hostname'     => '127.0.0.1',
         'username'     => 'root',
@@ -36,7 +34,6 @@ class Database extends Config
             'time'     => 'H:i:s',
         ],
     ];
-
     public array $tests = [
         'DSN'         => '',
         'hostname'    => '127.0.0.1',
@@ -111,6 +108,7 @@ class Database extends Config
         if ($value === null || $value === false || $value === '') {
             return $default;
         }
+
         return (string) $value;
     }
 }

@@ -5,7 +5,7 @@
         <h1 class="page-title">Kartu QR Siswa</h1>
         <p class="page-desc">Desain dan cetak kartu presensi QR siswa</p>
     </div>
-    <?php if(count($siswaList) > 0): ?>
+    <?php if (count($siswaList) > 0): ?>
     <button class="btn btn-success" id="printBtn" onclick="printCards()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         Cetak Kartu QR
@@ -32,7 +32,7 @@
     </div>
 </div>
 
-<?php if(count($siswaList) > 0): ?>
+<?php if (count($siswaList) > 0): ?>
 <style>
     @page { size: A4 portrait; margin: 8mm; }
 

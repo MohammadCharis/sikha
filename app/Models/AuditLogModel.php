@@ -4,17 +4,17 @@ namespace App\Models;
 
 class AuditLogModel extends BaseUuidModel
 {
-    protected $table = 'audit_log';
-    protected $primaryKey = 'id';
-    protected $allowedFields = ['user_id', 'aksi', 'deskripsi', 'detail', 'ip', 'user_agent'];
-    protected $useTimestamps = false;
+    protected $table           = 'audit_log';
+    protected $primaryKey      = 'id';
+    protected $allowedFields   = ['user_id', 'aksi', 'deskripsi', 'detail', 'ip', 'user_agent'];
+    protected $useTimestamps   = false;
     protected $validationRules = [
-        'aksi'     => 'required|max_length[100]',
-        'deskripsi'=> 'permit_empty|max_length[255]',
+        'aksi'      => 'required|max_length[100]',
+        'deskripsi' => 'permit_empty|max_length[255]',
     ];
     protected $validationMessages = [
         'aksi' => [
-            'required' => 'Aksi wajib diisi.',
+            'required'   => 'Aksi wajib diisi.',
             'max_length' => 'Aksi maksimal 100 karakter.',
         ],
     ];

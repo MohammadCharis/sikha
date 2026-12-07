@@ -10,7 +10,7 @@
     </div>
 
     <nav class="sidebar-nav custom-scrollbar">
-        <?php if(hasRole('ADMIN')): ?>
+        <?php if (hasRole('ADMIN')): ?>
         <div class="sidebar-section">Utama</div>
         <a href="<?= appUrl('admin/dashboard.php') ?>" class="sidebar-link <?= basename($_SERVER['PHP_SELF']) === 'dashboard.php' ? 'sidebar-link-active' : '' ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
@@ -55,7 +55,7 @@
             <span>Audit Log</span>
         </a>
 
-        <?php elseif(hasRole('GURU')): ?>
+        <?php elseif (hasRole('GURU')): ?>
         <div class="sidebar-section">Utama</div>
         <a href="<?= appUrl('guru/dashboard.php') ?>" class="sidebar-link <?= basename($_SERVER['PHP_SELF']) === 'dashboard.php' ? 'sidebar-link-active' : '' ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>

@@ -11,7 +11,7 @@ $routes->get('profil', 'Profil::index', ['filter' => 'auth']);
 $routes->post('profil', 'Profil::index', ['filter' => 'auth']);
 
 $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
-    $routes->get('/', static fn() => redirect()->to(site_url('admin/dashboard')));
+    $routes->get('/', static fn () => redirect()->to(site_url('admin/dashboard')));
     $routes->get('dashboard', 'Admin\Dashboard::index', ['filter' => 'role:ADMIN']);
     $routes->get('users', 'Admin\Users::index', ['filter' => 'role:ADMIN']);
     $routes->post('users', 'Admin\Users::index', ['filter' => 'role:ADMIN']);
@@ -31,7 +31,7 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
 });
 
 $routes->group('guru', ['filter' => 'auth'], static function ($routes) {
-    $routes->get('/', static fn() => redirect()->to(site_url('guru/dashboard')));
+    $routes->get('/', static fn () => redirect()->to(site_url('guru/dashboard')));
     $routes->get('dashboard', 'Guru\Dashboard::index', ['filter' => 'role:GURU']);
     $routes->get('presensi-qr', 'Guru\PresensiQr::index', ['filter' => 'role:GURU']);
     $routes->get('presensi-manual', 'Guru\PresensiManual::index', ['filter' => 'role:GURU']);

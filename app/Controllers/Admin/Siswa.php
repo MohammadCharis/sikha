@@ -11,20 +11,27 @@ class Siswa extends BaseController
 {
     public function index()
     {
-        $request = $this->request;
-        $session = session();
-        $siswaModel = new SiswaModel();
-        $kelasModel = new KelasModel();
+        $request       = $this->request;
+        $session       = session();
+        $siswaModel    = new SiswaModel();
+        $kelasModel    = new KelasModel();
         $presensiModel = new PresensiModel();
 
-        $siswaListRedirect = function () use ($request) {
-            $search = post_str('filter_search', 100);
+        $siswaListRedirect = static function () use ($request) {
+            $search  = post_str('filter_search', 100);
             $kelasId = post_str('filter_kelas_id', 36);
-            $page = max(1, (int) ($request->getPost('filter_page') ?? 1));
-            $params = [];
-            if ($search !== '') $params['search'] = $search;
-            if ($kelasId !== '') $params['kelas_id'] = $kelasId;
-            if ($page > 1) $params['page'] = (string) $page;
+            $page    = max(1, (int) ($request->getPost('filter_page') ?? 1));
+            $params  = [];
+            if ($search !== '') {
+                $params['search'] = $search;
+            }
+            if ($kelasId !== '') {
+                $params['kelas_id'] = $kelasId;
+            }
+            if ($page > 1) {
+                $params['page'] = (string) $page;
+            }
+
             return redirect()->to(site_url('admin/siswa') . ($params ? '?' . http_build_query($params) : ''));
         };
 
@@ -32,27 +39,71 @@ class Siswa extends BaseController
             $action = (string) $request->getPost('action');
 
             if (in_array($action, ['add', 'edit'], true)) {
-                $nis = post_str('nis', 50);
-                $nama = post_str('nama', 150);
-                $jk = post_str('jenis_kelamin', 20);
-                $kelasId = post_str('kelas_id', 36);
-                $tempatLahir = post_str('tempat_lahir', 100);
+                $nis          = post_str('nis', 50);
+                $nama         = post_str('nama', 150);
+                $jk           = post_str('jenis_kelamin', 20);
+                $kelasId      = post_str('kelas_id', 36);
+                $tempatLahir  = post_str('tempat_lahir', 100);
                 $tanggalLahir = post_str('tanggal_lahir', 10);
-                $alamat = post_str('alamat', 255);
-                $isActive = $request->getPost('is_active') !== null ? 1 : 0;
-                $id = post_str('id', 36);
+                $alamat       = post_str('alamat', 255);
+                $isActive     = $request->getPost('is_active') !== null ? 1 : 0;
+                $id           = post_str('id', 36);
 
-                if ($nama === '') { $session->setFlashdata('error', 'Nama lengkap siswa tidak boleh kosong.'); return redirect()->back(); }
-                if (preg_match('/[0-9]/', $nama)) { $session->setFlashdata('error', 'Nama siswa tidak boleh mengandung angka.'); return redirect()->back(); }
-                if (! preg_match("/^[a-zA-Z\\s\\.\\'\\-]+$/", $nama)) { $session->setFlashdata('error', 'Nama siswa tidak boleh mengandung karakter khusus.'); return redirect()->back(); }
-                if ($nis === '') { $session->setFlashdata('error', 'NIS tidak boleh kosong.'); return redirect()->back(); }
-                if (! ctype_digit($nis)) { $session->setFlashdata('error', 'NIS harus berupa angka.'); return redirect()->back(); }
-                if (str_contains($nis, ' ')) { $session->setFlashdata('error', 'NIS tidak boleh menggunakan spasi.'); return redirect()->back(); }
-                if ($jk === '' || ! in_array($jk, ['LAKI_LAKI', 'PEREMPUAN'], true)) { $session->setFlashdata('error', 'Jenis kelamin wajib dipilih.'); return redirect()->back(); }
-                if ($kelasId === '') { $session->setFlashdata('error', 'Kelas wajib dipilih.'); return redirect()->back(); }
-                if ($siswaModel->nisExists($nis, $id ?: null)) { $session->setFlashdata('error', 'NIS sudah digunakan.'); return redirect()->back(); }
-                if ($tanggalLahir && ! is_valid_date($tanggalLahir)) { $session->setFlashdata('error', 'Tanggal lahir tidak valid.'); return redirect()->back(); }
-                if (! $kelasModel->select('id')->find($kelasId)) { $session->setFlashdata('error', 'Kelas tidak ditemukan.'); return redirect()->back(); }
+                if ($nama === '') {
+                    $session->setFlashdata('error', 'Nama lengkap siswa tidak boleh kosong.');
+
+                    return redirect()->back();
+                }
+                if (preg_match('/[0-9]/', $nama)) {
+                    $session->setFlashdata('error', 'Nama siswa tidak boleh mengandung angka.');
+
+                    return redirect()->back();
+                }
+                if (! preg_match("/^[a-zA-Z\\s\\.\\'\\-]+$/", $nama)) {
+                    $session->setFlashdata('error', 'Nama siswa tidak boleh mengandung karakter khusus.');
+
+                    return redirect()->back();
+                }
+                if ($nis === '') {
+                    $session->setFlashdata('error', 'NIS tidak boleh kosong.');
+
+                    return redirect()->back();
+                }
+                if (! ctype_digit($nis)) {
+                    $session->setFlashdata('error', 'NIS harus berupa angka.');
+
+                    return redirect()->back();
+                }
+                if (str_contains($nis, ' ')) {
+                    $session->setFlashdata('error', 'NIS tidak boleh menggunakan spasi.');
+
+                    return redirect()->back();
+                }
+                if ($jk === '' || ! in_array($jk, ['LAKI_LAKI', 'PEREMPUAN'], true)) {
+                    $session->setFlashdata('error', 'Jenis kelamin wajib dipilih.');
+
+                    return redirect()->back();
+                }
+                if ($kelasId === '') {
+                    $session->setFlashdata('error', 'Kelas wajib dipilih.');
+
+                    return redirect()->back();
+                }
+                if ($siswaModel->nisExists($nis, $id ?: null)) {
+                    $session->setFlashdata('error', 'NIS sudah digunakan.');
+
+                    return redirect()->back();
+                }
+                if ($tanggalLahir && ! is_valid_date($tanggalLahir)) {
+                    $session->setFlashdata('error', 'Tanggal lahir tidak valid.');
+
+                    return redirect()->back();
+                }
+                if (! $kelasModel->select('id')->find($kelasId)) {
+                    $session->setFlashdata('error', 'Kelas tidak ditemukan.');
+
+                    return redirect()->back();
+                }
 
                 $data = [
                     'nis'           => $nis,
@@ -68,51 +119,67 @@ class Siswa extends BaseController
                 if ($action === 'add') {
                     $data['qr_code'] = bin2hex(random_bytes(20));
                     $siswaModel->insert($data);
-                    log_audit('CREATE_SISWA', "Menambah siswa $nama");
-                    $session->setFlashdata('success', "Siswa $nama berhasil ditambahkan.");
+                    log_audit('CREATE_SISWA', "Menambah siswa {$nama}");
+                    $session->setFlashdata('success', "Siswa {$nama} berhasil ditambahkan.");
                 } else {
-                    if ($id === '') { $session->setFlashdata('error', 'Siswa tidak ditemukan.'); return redirect()->back(); }
+                    if ($id === '') {
+                        $session->setFlashdata('error', 'Siswa tidak ditemukan.');
+
+                        return redirect()->back();
+                    }
                     $siswaModel->update($id, $data);
-                    log_audit('UPDATE_SISWA', "Mengubah siswa $nama");
-                    $session->setFlashdata('success', "Siswa $nama berhasil diperbarui.");
+                    log_audit('UPDATE_SISWA', "Mengubah siswa {$nama}");
+                    $session->setFlashdata('success', "Siswa {$nama} berhasil diperbarui.");
                 }
 
                 return $siswaListRedirect();
             }
 
             if ($action === 'delete') {
-                $id = post_str('id', 36);
+                $id    = post_str('id', 36);
                 $siswa = $siswaModel->select('id, nama')->find($id);
-                if (! $siswa) { $session->setFlashdata('error', 'Siswa tidak ditemukan.'); return redirect()->back(); }
-                if ($presensiModel->hasForSiswa($id)) { $session->setFlashdata('error', 'Siswa tidak dapat dihapus karena memiliki riwayat presensi. Nonaktifkan siswa dari form edit jika diperlukan.'); return redirect()->back(); }
+                if (! $siswa) {
+                    $session->setFlashdata('error', 'Siswa tidak ditemukan.');
+
+                    return redirect()->back();
+                }
+                if ($presensiModel->hasForSiswa($id)) {
+                    $session->setFlashdata('error', 'Siswa tidak dapat dihapus karena memiliki riwayat presensi. Nonaktifkan siswa dari form edit jika diperlukan.');
+
+                    return redirect()->back();
+                }
                 $siswaModel->delete($id);
                 log_audit('DELETE_SISWA', "Menghapus siswa {$siswa['nama']}");
                 $session->setFlashdata('success', "Siswa {$siswa['nama']} berhasil dihapus.");
+
                 return $siswaListRedirect();
             }
 
             if ($action === 'reset_qr') {
                 $id = post_str('id', 36);
                 $siswaModel->update($id, ['qr_code' => bin2hex(random_bytes(20))]);
-                log_audit('RESET_QR_SISWA', "Reset QR siswa $id");
+                log_audit('RESET_QR_SISWA', "Reset QR siswa {$id}");
                 $session->setFlashdata('success', 'QR siswa berhasil direset.');
+
                 return $siswaListRedirect();
             }
         }
 
         $filterKelas = get_str('kelas_id', 36) ?: null;
-        $search = get_str('search', 100);
-        $page = max(1, (int) ($request->getGet('page') ?? 1));
-        $perPage = 20;
+        $search      = get_str('search', 100);
+        $page        = max(1, (int) ($request->getGet('page') ?? 1));
+        $perPage     = 20;
 
         $totalSiswa = $siswaModel->countForAdmin($filterKelas, $search);
         $totalPages = max(1, (int) ceil($totalSiswa / $perPage));
-        if ($page > $totalPages) $page = $totalPages;
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
         $offset = ($page - 1) * $perPage;
 
         $siswaList = $siswaModel->listForAdmin($filterKelas, $search, $perPage, $offset);
         $kelasList = $kelasModel->select('id, nama as nama_kelas')->orderBy('nama', 'ASC')->findAll();
-        $queryBase = array_filter(['search' => $search, 'kelas_id' => $filterKelas ?? ''], static fn($v) => $v !== '');
+        $queryBase = array_filter(['search' => $search, 'kelas_id' => $filterKelas ?? ''], static fn ($v) => $v !== '');
 
         return view('admin/siswa', [
             'title'       => 'Data Siswa - Sikha',

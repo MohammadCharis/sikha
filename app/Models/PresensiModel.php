@@ -4,22 +4,22 @@ namespace App\Models;
 
 class PresensiModel extends BaseUuidModel
 {
-    protected $table = 'presensi';
-    protected $primaryKey = 'id';
-    protected $allowedFields = ['siswa_id','kelas_id','tahun_ajaran_id','tanggal','status','metode','jam_datang','jam_pulang','keterangan'];
+    protected $table           = 'presensi';
+    protected $primaryKey      = 'id';
+    protected $allowedFields   = ['siswa_id', 'kelas_id', 'tahun_ajaran_id', 'tanggal', 'status', 'metode', 'jam_datang', 'jam_pulang', 'keterangan'];
     protected $validationRules = [
-        'siswa_id'     => 'required',
-        'kelas_id'     => 'required',
+        'siswa_id'        => 'required',
+        'kelas_id'        => 'required',
         'tahun_ajaran_id' => 'permit_empty',
-        'tanggal'      => 'required|valid_date',
-        'status'       => 'required|in_list[HADIR,TERLAMBAT,IZIN,SAKIT,ALFA]',
-        'metode'       => 'required',
+        'tanggal'         => 'required|valid_date',
+        'status'          => 'required|in_list[HADIR,TERLAMBAT,IZIN,SAKIT,ALFA]',
+        'metode'          => 'required',
     ];
     protected $validationMessages = [
         'siswa_id' => ['required' => 'Siswa wajib dipilih.'],
         'kelas_id' => ['required' => 'Kelas wajib dipilih.'],
-        'tanggal' => [
-            'required' => 'Tanggal wajib diisi.',
+        'tanggal'  => [
+            'required'   => 'Tanggal wajib diisi.',
             'valid_date' => 'Tanggal tidak valid.',
         ],
         'status' => [
@@ -35,7 +35,10 @@ class PresensiModel extends BaseUuidModel
             ->join('siswa', 'siswa.id = presensi.siswa_id')
             ->join('kelas', 'kelas.id = siswa.kelas_id')
             ->where('presensi.tanggal', $date);
-        if ($kelasId) $b->where('siswa.kelas_id', $kelasId);
+        if ($kelasId) {
+            $b->where('siswa.kelas_id', $kelasId);
+        }
+
         return $b->orderBy('presensi.created_at', 'DESC')->findAll();
     }
 
@@ -75,10 +78,17 @@ class PresensiModel extends BaseUuidModel
             ->join('kelas k', 's.kelas_id = k.id')
             ->where('p.tanggal >=', $startDate)
             ->where('p.tanggal <=', $endDate);
-        if ($kelasId) $b->where('s.kelas_id', $kelasId);
-        if ($status !== '') $b->where('p.status', $status);
+        if ($kelasId) {
+            $b->where('s.kelas_id', $kelasId);
+        }
+        if ($status !== '') {
+            $b->where('p.status', $status);
+        }
         $b->orderBy('p.tanggal', 'DESC')->orderBy('s.nama', 'ASC');
-        if ($limit !== null) $b->limit($limit);
+        if ($limit !== null) {
+            $b->limit($limit);
+        }
+
         return $b->get()->getResultArray();
     }
 
@@ -100,17 +110,17 @@ class PresensiModel extends BaseUuidModel
         return $this->db->query(
             "SELECT YEARWEEK(tanggal, 1) AS week_key, COUNT(*) AS total, SUM(status IN ('HADIR', 'TERLAMBAT')) AS hadir
              FROM presensi WHERE tanggal BETWEEN ? AND ? GROUP BY YEARWEEK(tanggal, 1)",
-            [$start, $end]
+            [$start, $end],
         )->getResultArray();
     }
 
     public function methodDistribution(): array
     {
-        return $this->db->query("SELECT metode, COUNT(*) as count FROM presensi WHERE metode IS NOT NULL GROUP BY metode")->getResultArray();
+        return $this->db->query('SELECT metode, COUNT(*) as count FROM presensi WHERE metode IS NOT NULL GROUP BY metode')->getResultArray();
     }
 
     public function genderDistribution(): array
     {
-        return $this->db->query("SELECT jenis_kelamin, COUNT(*) as count FROM siswa WHERE is_active = 1 GROUP BY jenis_kelamin")->getResultArray();
+        return $this->db->query('SELECT jenis_kelamin, COUNT(*) as count FROM siswa WHERE is_active = 1 GROUP BY jenis_kelamin')->getResultArray();
     }
 }

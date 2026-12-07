@@ -9,11 +9,11 @@ class AuditLog extends BaseController
 {
     public function index()
     {
-        $model = new AuditLogModel();
-        $page = max(1, (int) ($this->request->getGet('page') ?? 1));
-        $limit = 50;
+        $model  = new AuditLogModel();
+        $page   = max(1, (int) ($this->request->getGet('page') ?? 1));
+        $limit  = 50;
         $offset = ($page - 1) * $limit;
-        $total = $model->countAllResults();
+        $total  = $model->countAllResults();
 
         return view('admin/audit_log', [
             'title'      => 'Audit Log - Sikha',

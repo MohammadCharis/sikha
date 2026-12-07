@@ -1148,3 +1148,26 @@ table.table th:last-child, table.table td:last-child { padding-right: 1.25rem; }
   .main-content { margin-left: 0 !important; }
   .content-area { padding: 0 !important; }
 }
+
+/* ===== Menu Export (Excel / Word / PDF) ===== */
+.export-menu { position: relative; display: inline-block; }
+.export-menu > summary { list-style: none; }
+.export-menu > summary::-webkit-details-marker { display: none; }
+.export-menu .chev { transition: transform .15s; }
+.export-menu[open] .chev { transform: rotate(180deg); }
+.export-menu-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50;
+  min-width: 11rem; padding: .375rem;
+  background: #fff; border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: 0 10px 24px rgba(15, 23, 42, .12);
+}
+.export-menu-list a {
+  display: flex; align-items: center; gap: .625rem;
+  padding: .5rem .625rem; border-radius: var(--radius-md);
+  color: var(--color-text); font-size: .875rem; font-weight: 500; text-decoration: none;
+}
+.export-menu-list a:hover { background: var(--color-background); }
+.export-menu .dot { width: .625rem; height: .625rem; border-radius: 2px; flex: none; }
+.dot-excel { background: #22C55E; }
+.dot-word  { background: #2563EB; }
+.dot-pdf   { background: #EF4444; }

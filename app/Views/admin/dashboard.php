@@ -34,11 +34,26 @@
                 <div class="flex items-center gap-2 text-sm font-semibold text-muted"><div class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span><span>Pekan Ini</span></div></div>
             </div>
             <?php
-            $points = []; $labels = []; $chartW = 500; $chartH = 150; $paddingTop = 15; $paddingBottom = 25; $paddingLeft = 45; $paddingRight = 30;
-            $plotW = $chartW - $paddingLeft - $paddingRight; $plotH = $chartH - $paddingTop - $paddingBottom; $count = count($trenData);
-            foreach ($trenData as $i => $d) { $x = $paddingLeft + ($i / max($count - 1, 1)) * $plotW; $y = $paddingTop + ((100 - $d['value']) / 100) * $plotH; $points[] = "$x,$y"; $labels[] = ['x' => $x, 'label' => $d['week']]; }
-            $pathD = 'M ' . implode(' L ', $points);
-            ?>
+            $points = [];
+$labels             = [];
+$chartW             = 500;
+$chartH             = 150;
+$paddingTop         = 15;
+$paddingBottom      = 25;
+$paddingLeft        = 45;
+$paddingRight       = 30;
+$plotW              = $chartW - $paddingLeft - $paddingRight;
+$plotH              = $chartH - $paddingTop - $paddingBottom;
+$count              = count($trenData);
+
+foreach ($trenData as $i => $d) {
+    $x        = $paddingLeft + ($i / max($count - 1, 1)) * $plotW;
+    $y        = $paddingTop + ((100 - $d['value']) / 100) * $plotH;
+    $points[] = "{$x},{$y}";
+    $labels[] = ['x' => $x, 'label' => $d['week']];
+}
+$pathD = 'M ' . implode(' L ', $points);
+?>
             <div class="relative w-full flex-1 overflow-visible">
                 <svg viewBox="0 0 <?= $chartW ?> <?= $chartH ?>" class="w-full h-full">
                     <?php foreach ([20, 50, 80] as $pct): $gy = $paddingTop + ((100 - $pct) / 100) * $plotH; ?>
@@ -70,7 +85,3 @@
     </div>
 </div>
 <?= $this->endSection() ?>
-
-
-
-

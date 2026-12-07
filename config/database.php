@@ -1,9 +1,11 @@
 <?php
+
 declare(strict_types=1);
+use Pdo\Mysql;
 
 date_default_timezone_set('Asia/Jakarta');
 
-if (!headers_sent()) {
+if (! headers_sent()) {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
@@ -11,18 +13,18 @@ if (!headers_sent()) {
     header('Cache-Control: no-store, max-age=0');
 }
 
-$host = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1');
-$port = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306');
-$db = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'sikha_db');
-$user = getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root');
+$host        = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1');
+$port        = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306');
+$db          = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'sikha_db');
+$user        = getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root');
 $passwordEnv = getenv('DB_PASSWORD');
 if ($passwordEnv === false) {
     $passwordEnv = getenv('MYSQLPASSWORD');
 }
-$pass = $passwordEnv === false ? '' : $passwordEnv;
+$pass    = $passwordEnv === false ? '' : $passwordEnv;
 $charset = 'utf8mb4';
 
-$dsn = "mysql:host=$host;port=$port;dbname=$db;charset=$charset";
+$dsn     = "mysql:host={$host};port={$port};dbname={$db};charset={$charset}";
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -37,11 +39,11 @@ if ($host !== '127.0.0.1' && $host !== 'localhost' && $host !== '::1') {
     if (is_file($caFile)) {
         // PHP 8.5 deprecates the PDO::MYSQL_ATTR_SSL_* constants; use the
         // Pdo\Mysql class constants there, and fall back on older PHP.
-        if (class_exists(\Pdo\Mysql::class)) {
-            $options[\Pdo\Mysql::ATTR_SSL_CA] = $caFile;
-            $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        if (class_exists(Mysql::class)) {
+            $options[Mysql::ATTR_SSL_CA]                 = $caFile;
+            $options[Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
         } else {
-            $options[PDO::MYSQL_ATTR_SSL_CA] = $caFile;
+            $options[PDO::MYSQL_ATTR_SSL_CA]                 = $caFile;
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
     }
@@ -53,7 +55,8 @@ if (getenv('VERCEL') === '1') {
 
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (\PDOException $e) {
+} catch (PDOException $e) {
     error_log('Koneksi database SIKHA gagal: ' . $e->getMessage());
-    throw new \RuntimeException('Koneksi database gagal. Periksa konfigurasi database.');
+
+    throw new RuntimeException('Koneksi database gagal. Periksa konfigurasi database.');
 }

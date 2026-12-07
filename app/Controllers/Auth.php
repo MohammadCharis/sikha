@@ -14,7 +14,7 @@ class Auth extends BaseController
             return redirect()->to(dashboard_url_for_role((string) $session->get('role')));
         }
 
-        $errors = [];
+        $errors   = [];
         $username = '';
 
         if (strtolower($this->request->getMethod()) === 'post') {
@@ -53,7 +53,7 @@ class Auth extends BaseController
                     $errors['auth'] = 'Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.';
                 } else {
                     $userModel = new UserModel();
-                    $users = $userModel->where('username', $username)->findAll();
+                    $users     = $userModel->where('username', $username)->findAll();
                     if (count($users) > 1) {
                         $errors['auth'] = 'Username tidak unik. Hubungi administrator.';
                     } else {
@@ -106,6 +106,7 @@ class Auth extends BaseController
             (new AuditLogModel())->log('LOGOUT', 'User logout');
         }
         $session->destroy();
+
         return redirect()->to(site_url('login'));
     }
 }

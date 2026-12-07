@@ -9,7 +9,7 @@ class Qr extends BaseController
 {
     public function index()
     {
-        $nis = get_str('nis', 50);
+        $nis   = get_str('nis', 50);
         $siswa = null;
         $error = '';
 

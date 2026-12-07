@@ -6,7 +6,7 @@
     <title><?= e($title ?? 'Sikha - Sistem Kehadiran Siswa') ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/favicon.svg') ?>">
     <link rel="preload" href="<?= base_url('assets/fonts/inter-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
-    <?php if (!empty($loadQrFont)): ?>
+    <?php if (! empty($loadQrFont)): ?>
     <link rel="preload" href="<?= base_url('assets/fonts/plus-jakarta-sans-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
     <?php endif; ?>
     <link href="<?= base_url('assets/css/style.css?v=3.5') ?>" rel="stylesheet">
@@ -14,7 +14,8 @@
 </head>
 <body>
     <div id="root">
-    <?php $session = session(); $loggedIn = (bool) $session->get('user_id'); ?>
+    <?php $session = session();
+    $loggedIn      = (bool) $session->get('user_id'); ?>
     <?php if ($loggedIn): ?>
     <div class="layout-wrapper">
         <?= $this->include('layout/sidebar') ?>
@@ -32,9 +33,11 @@
                     <div class="live-clock" id="liveClock">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <div class="live-clock-text">
-                            <?php $hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu']; $bulan=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']; $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')); ?>
+                            <?php $hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        $bulan                          = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $now                            = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')); ?>
                             <span class="live-clock-time" id="liveTime"><?= $now->format('H:i') ?></span>
-                            <span class="live-clock-date" id="liveDate"><?= $hari[(int)$now->format('w')] ?>, <?= (int)$now->format('j') ?> <?= $bulan[(int)$now->format('n')-1] ?> <?= $now->format('Y') ?></span>
+                            <span class="live-clock-date" id="liveDate"><?= $hari[(int) $now->format('w')] ?>, <?= (int) $now->format('j') ?> <?= $bulan[(int) $now->format('n') - 1] ?> <?= $now->format('Y') ?></span>
                         </div>
                     </div>
 

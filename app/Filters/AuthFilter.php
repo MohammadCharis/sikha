@@ -20,6 +20,7 @@ class AuthFilter implements FilterInterface
 
         if (! $user || (int) $user['is_active'] !== 1 || ! in_array($user['role'], ['ADMIN', 'GURU'], true)) {
             $session->destroy();
+
             return redirect()->to(site_url('login'));
         }
 

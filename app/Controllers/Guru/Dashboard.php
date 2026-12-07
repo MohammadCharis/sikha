@@ -8,16 +8,16 @@ class Dashboard extends BaseController
 {
     public function index()
     {
-        $db = db_connect();
+        $db     = db_connect();
         $userId = (string) session()->get('user_id');
 
-        $kelas = $db->table('kelas')->select('id, nama')->where('wali_kelas_id', $userId)->get()->getRowArray();
-        $kelasId = $kelas['id'] ?? null;
+        $kelas     = $db->table('kelas')->select('id, nama')->where('wali_kelas_id', $userId)->get()->getRowArray();
+        $kelasId   = $kelas['id'] ?? null;
         $kelasNama = $kelas['nama'] ?? '-';
 
-        $totalSiswaWali = 0;
+        $totalSiswaWali       = 0;
         $totalPresensiHariIni = 0;
-        $hariIni = [];
+        $hariIni              = [];
 
         if ($kelasId) {
             $totalSiswaWali = (int) $db->table('siswa')->where('kelas_id', $kelasId)->where('is_active', 1)->countAllResults();
@@ -39,13 +39,13 @@ class Dashboard extends BaseController
         }
 
         return view('guru/dashboard', [
-            'title'                 => 'Dashboard Guru - Sikha',
-            'pageTitle'             => 'Dashboard',
-            'kelasId'               => $kelasId,
-            'kelasNama'             => $kelasNama,
-            'totalSiswaWali'        => $totalSiswaWali,
-            'totalPresensiHariIni'  => $totalPresensiHariIni,
-            'hariIni'               => $hariIni,
+            'title'                => 'Dashboard Guru - Sikha',
+            'pageTitle'            => 'Dashboard',
+            'kelasId'              => $kelasId,
+            'kelasNama'            => $kelasNama,
+            'totalSiswaWali'       => $totalSiswaWali,
+            'totalPresensiHariIni' => $totalPresensiHariIni,
+            'hariIni'              => $hariIni,
         ]);
     }
 }

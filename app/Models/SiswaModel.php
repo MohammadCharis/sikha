@@ -4,9 +4,9 @@ namespace App\Models;
 
 class SiswaModel extends BaseUuidModel
 {
-    protected $table = 'siswa';
-    protected $primaryKey = 'id';
-    protected $allowedFields = ['nis','nama','kelas_id','qr_code','jenis_kelamin','tempat_lahir','tanggal_lahir','alamat','is_active'];
+    protected $table           = 'siswa';
+    protected $primaryKey      = 'id';
+    protected $allowedFields   = ['nis', 'nama', 'kelas_id', 'qr_code', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'is_active'];
     protected $validationRules = [
         'nis'           => 'required|numeric|max_length[50]|is_unique[siswa.nis]',
         'nama'          => 'required|alpha_numeric_space|max_length[150]',
@@ -24,11 +24,11 @@ class SiswaModel extends BaseUuidModel
             'is_unique'  => 'NIS sudah digunakan.',
         ],
         'nama' => [
-            'required'   => 'Nama wajib diisi.',
+            'required'            => 'Nama wajib diisi.',
             'alpha_numeric_space' => 'Nama hanya huruf, angka, spasi.',
-            'max_length' => 'Nama maksimal 150 karakter.',
+            'max_length'          => 'Nama maksimal 150 karakter.',
         ],
-        'kelas_id' => ['required' => 'Kelas wajib dipilih.'],
+        'kelas_id'      => ['required' => 'Kelas wajib dipilih.'],
         'jenis_kelamin' => [
             'required' => 'Jenis kelamin wajib dipilih.',
             'in_list'  => 'Jenis kelamin tidak valid.',
@@ -38,7 +38,10 @@ class SiswaModel extends BaseUuidModel
     public function nisExists(string $nis, ?string $excludeId = null): bool
     {
         $builder = $this->builder()->select('id')->where('nis', $nis);
-        if ($excludeId) $builder->where('id !=', $excludeId);
+        if ($excludeId) {
+            $builder->where('id !=', $excludeId);
+        }
+
         return $builder->get(1)->getRowArray() !== null;
     }
 
@@ -74,16 +77,26 @@ class SiswaModel extends BaseUuidModel
     {
         $b = $this->select('siswa.*, kelas.nama as nama_kelas')
             ->join('kelas', 'kelas.id = siswa.kelas_id');
-        if ($kelasId) $b->where('siswa.kelas_id', $kelasId);
-        if ($search !== '') $b->groupStart()->like('siswa.nama', $search)->orLike('siswa.nis', $search)->groupEnd();
+        if ($kelasId) {
+            $b->where('siswa.kelas_id', $kelasId);
+        }
+        if ($search !== '') {
+            $b->groupStart()->like('siswa.nama', $search)->orLike('siswa.nis', $search)->groupEnd();
+        }
+
         return $b->orderBy('kelas.nama', 'ASC')->orderBy('siswa.nama', 'ASC')->findAll($limit, $offset);
     }
 
     public function countForAdmin(?string $kelasId, string $search): int
     {
         $b = $this->builder();
-        if ($kelasId) $b->where('kelas_id', $kelasId);
-        if ($search !== '') $b->groupStart()->like('nama', $search)->orLike('nis', $search)->groupEnd();
+        if ($kelasId) {
+            $b->where('kelas_id', $kelasId);
+        }
+        if ($search !== '') {
+            $b->groupStart()->like('nama', $search)->orLike('nis', $search)->groupEnd();
+        }
+
         return (int) $b->countAllResults();
     }
 

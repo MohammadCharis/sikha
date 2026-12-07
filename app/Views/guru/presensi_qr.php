@@ -178,23 +178,23 @@
                     </div>
                     <div class="scan-right">
                         <?php
-                        $badgeClass = match($s['status']) {
-                            'HADIR' => 'badge-success',
+                        $badgeClass = match ($s['status']) {
+                            'HADIR'     => 'badge-success',
                             'TERLAMBAT' => 'badge-warning',
-                            'IZIN' => 'badge-info',
-                            'SAKIT' => 'badge-warning',
-                            'ALFA' => 'badge-error',
-                            default => 'badge-secondary'
+                            'IZIN'      => 'badge-info',
+                            'SAKIT'     => 'badge-warning',
+                            'ALFA'      => 'badge-error',
+                            default     => 'badge-secondary',
                         };
-                        $badgeLabel = match($s['status']) {
-                            'HADIR' => 'Hadir',
-                            'TERLAMBAT' => 'Telat',
-                            'IZIN' => 'Izin',
-                            'SAKIT' => 'Sakit',
-                            'ALFA' => 'Alfa',
-                            default => $s['status']
-                        };
-                        ?>
+                    $badgeLabel = match ($s['status']) {
+                        'HADIR'     => 'Hadir',
+                        'TERLAMBAT' => 'Telat',
+                        'IZIN'      => 'Izin',
+                        'SAKIT'     => 'Sakit',
+                        'ALFA'      => 'Alfa',
+                        default     => $s['status'],
+                    };
+                    ?>
                         <span class="badge <?= $badgeClass ?>"><?= $badgeLabel ?></span>
                         <div class="scan-time"><?= $s['jam_datang'] ? date('H:i', strtotime($s['jam_datang'])) : '' ?></div>
                     </div>

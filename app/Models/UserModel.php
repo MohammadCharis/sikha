@@ -4,9 +4,9 @@ namespace App\Models;
 
 class UserModel extends BaseUuidModel
 {
-    protected $table = 'users';
-    protected $primaryKey = 'id';
-    protected $allowedFields = ['username', 'password', 'nama', 'role', 'is_active', 'last_login'];
+    protected $table           = 'users';
+    protected $primaryKey      = 'id';
+    protected $allowedFields   = ['username', 'password', 'nama', 'role', 'is_active', 'last_login'];
     protected $validationRules = [
         'username' => 'required|min_length[5]|max_length[100]|alpha_numeric_space|is_unique[users.username]',
         'password' => 'required|min_length[8]',
@@ -15,11 +15,11 @@ class UserModel extends BaseUuidModel
     ];
     protected $validationMessages = [
         'username' => [
-            'required'   => 'Username wajib diisi.',
-            'min_length' => 'Username minimal 5 karakter.',
-            'max_length' => 'Username maksimal 100 karakter.',
+            'required'            => 'Username wajib diisi.',
+            'min_length'          => 'Username minimal 5 karakter.',
+            'max_length'          => 'Username maksimal 100 karakter.',
             'alpha_numeric_space' => 'Username hanya huruf, angka, underscore.',
-            'is_unique'  => 'Username sudah digunakan.',
+            'is_unique'           => 'Username sudah digunakan.',
         ],
         'password' => [
             'required'   => 'Password wajib diisi.',
@@ -54,7 +54,10 @@ class UserModel extends BaseUuidModel
     public function usernameExists(string $username, ?string $excludeId = null): bool
     {
         $builder = $this->builder()->select('id')->where('username', $username);
-        if ($excludeId) $builder->where('id !=', $excludeId);
+        if ($excludeId) {
+            $builder->where('id !=', $excludeId);
+        }
+
         return $builder->get(1)->getRowArray() !== null;
     }
 

@@ -23,7 +23,7 @@
                 <?php foreach ($jamList as $j): ?>
                 <tr class="animate-in" style="animation-delay: 0ms;">
                     <td class="font-semibold"><?= e($j['jam_masuk']) ?></td>
-                    <td><?= (int)$j['toleransi_menit'] ?> menit</td>
+                    <td><?= (int) $j['toleransi_menit'] ?> menit</td>
                     <td><?= e($j['jam_pulang'] ?? '-') ?></td>
                     <td>
                         <?php if ($j['is_active']): ?>
@@ -37,7 +37,7 @@
                             <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--color-warning);" onclick='editJam(<?= json_for_html($j) ?>)' title="Edit">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </button>
-                            <?php if (!$j['is_active']): ?>
+                            <?php if (! $j['is_active']): ?>
                             <form method="POST" class="d-inline">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="toggle">

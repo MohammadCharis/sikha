@@ -336,25 +336,25 @@
             <tbody>
                 <?php foreach ($siswaList as $i => $s): ?>
                 <?php
-                    $stat = $s['status'] ?? 'HADIR';
-                    $showKet = in_array($stat, ['IZIN', 'SAKIT']);
-                    $statusBadgeClass = match($stat) {
-                        'HADIR' => 'status-hadir',
+                    $stat             = $s['status'] ?? 'HADIR';
+                    $showKet          = in_array($stat, ['IZIN', 'SAKIT'], true);
+                    $statusBadgeClass = match ($stat) {
+                        'HADIR'     => 'status-hadir',
                         'TERLAMBAT' => 'status-terlambat',
-                        'IZIN' => 'status-izin',
-                        'SAKIT' => 'status-sakit',
-                        'ALFA' => 'status-alfa',
-                        default => 'status-hadir'
+                        'IZIN'      => 'status-izin',
+                        'SAKIT'     => 'status-sakit',
+                        'ALFA'      => 'status-alfa',
+                        default     => 'status-hadir',
                     };
-                    $statusLabel = match($stat) {
-                        'HADIR' => 'Hadir',
+                    $statusLabel = match ($stat) {
+                        'HADIR'     => 'Hadir',
                         'TERLAMBAT' => 'Telat',
-                        'IZIN' => 'Izin',
-                        'SAKIT' => 'Sakit',
-                        'ALFA' => 'Alfa',
-                        default => 'Hadir'
+                        'IZIN'      => 'Izin',
+                        'SAKIT'     => 'Sakit',
+                        'ALFA'      => 'Alfa',
+                        default     => 'Hadir',
                     };
-                ?>
+                    ?>
                 <tr data-siswa-id="<?= e($s['id']) ?>" style="animation: fadeIn 0.3s ease forwards; animation-delay: <?= min($i * 30, 300) ?>ms; opacity: 0;">
                     <td style="font-size:0.75rem;color:var(--color-text-muted);"><?= $i + 1 ?></td>
                     <td style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;font-weight:500;color:var(--color-text);"><?= e($s['nis']) ?></td>

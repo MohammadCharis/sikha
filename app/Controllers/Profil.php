@@ -11,15 +11,15 @@ class Profil extends BaseController
     {
         $session = session();
         $success = null;
-        $error = null;
+        $error   = null;
 
         if (strtolower($this->request->getMethod()) === 'post') {
-            $passwordLama = (string) $this->request->getPost('password_lama');
-            $passwordBaru = (string) $this->request->getPost('password_baru');
+            $passwordLama       = (string) $this->request->getPost('password_lama');
+            $passwordBaru       = (string) $this->request->getPost('password_baru');
             $passwordKonfirmasi = (string) $this->request->getPost('password_konfirmasi');
 
             $userModel = new UserModel();
-            $user = $userModel->find($session->get('user_id'));
+            $user      = $userModel->find($session->get('user_id'));
 
             if (! $user || ! password_verify($passwordLama, (string) $user['password'])) {
                 $error = 'Password lama tidak sesuai.';

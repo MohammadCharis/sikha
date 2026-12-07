@@ -2,6 +2,8 @@
 
 namespace Config;
 
+use App\Filters\AuthFilter;
+use App\Filters\RoleFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -12,8 +14,6 @@ use CodeIgniter\Filters\InvalidChars;
 use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
-use App\Filters\AuthFilter;
-use App\Filters\RoleFilter;
 
 class Filters extends BaseFilters
 {
@@ -30,7 +30,6 @@ class Filters extends BaseFilters
         'auth'          => AuthFilter::class,
         'role'          => RoleFilter::class,
     ];
-
     public array $required = [
         'before' => [
             'forcehttps',
@@ -42,15 +41,12 @@ class Filters extends BaseFilters
             // 'toolbar',
         ],
     ];
-
     public array $globals = [
         'before' => [],
-        'after' => [],
+        'after'  => [],
     ];
-
     public array $methods = [
         'POST' => ['csrf'],
     ];
-
     public array $filters = [];
 }

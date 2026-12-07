@@ -14,7 +14,9 @@
 
     <!-- Card Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <?php $delay = 0; foreach ($kelasList as $k): ?>
+        <?php $delay = 0;
+
+foreach ($kelasList as $k): ?>
         <div class="card animate-in" style="animation-delay: <?= $delay ?>ms;">
             <div class="flex items-start justify-between mb-3">
                 <div class="flex items-center gap-3">
@@ -29,7 +31,7 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                         </button>
                         <div class="dot-menu-items" id="menuKelas<?= $k['id'] ?>">
-                            <button class="dot-menu-item" style="color:var(--color-warning);" onclick='openKelasModal(<?= json_for_html(['id'=>$k['id'],'nama'=>$k['nama'],'wali_kelas_id'=>$k['wali_kelas_id']]) ?>); closeAllDotMenus();'>
+                            <button class="dot-menu-item" style="color:var(--color-warning);" onclick='openKelasModal(<?= json_for_html(['id' => $k['id'], 'nama' => $k['nama'], 'wali_kelas_id' => $k['wali_kelas_id']]) ?>); closeAllDotMenus();'>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                 Edit
                             </button>
@@ -52,7 +54,6 @@
         <?php $delay += 50; endforeach; ?>
     </div>
 </div>
-
 
 <!-- Modal Delete Kelas -->
 <div class="modal-overlay" id="modalDeleteKelas">

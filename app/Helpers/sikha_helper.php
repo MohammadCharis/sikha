@@ -1,11 +1,11 @@
 <?php
 
-
 function e(mixed $value): string
 {
     if (! is_scalar($value) && $value !== null) {
         return '';
     }
+
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 use App\Models\AuditLogModel;
@@ -18,6 +18,7 @@ function log_audit(string $aksi, ?string $deskripsi = null, ?array $detail = nul
 function current_user_id(): ?string
 {
     $id = session()->get('user_id');
+
     return is_string($id) && $id !== '' ? $id : null;
 }
 
@@ -33,6 +34,7 @@ function post_str(string $key, int $maxLength = 255): string
         return '';
     }
     $value = trim((string) $raw);
+
     return function_exists('mb_substr') ? mb_substr($value, 0, $maxLength) : substr($value, 0, $maxLength);
 }
 
@@ -43,6 +45,7 @@ function get_str(string $key, int $maxLength = 255): string
         return '';
     }
     $value = trim((string) $raw);
+
     return function_exists('mb_substr') ? mb_substr($value, 0, $maxLength) : substr($value, 0, $maxLength);
 }
 
@@ -57,7 +60,7 @@ function qr_asset_url(string $code): string
     if ($code === '') {
         return '';
     }
-    $dir = FCPATH . 'assets' . DIRECTORY_SEPARATOR . 'qr';
+    $dir  = FCPATH . 'assets' . DIRECTORY_SEPARATOR . 'qr';
     $file = $dir . DIRECTORY_SEPARATOR . $code . '.png';
     if (! is_file($file)) {
         if (! is_dir($dir)) {
@@ -65,20 +68,17 @@ function qr_asset_url(string $code): string
         }
         require_once ROOTPATH . 'third_party/phpqrcode/qrlib.php';
         $tmp = $file . '.' . getmypid() . '.tmp';
-        \QRcode::png($code, $tmp, QR_ECLEVEL_H, 10, 1);
+        QRcode::png($code, $tmp, QR_ECLEVEL_H, 10, 1);
         @rename($tmp, $file);
     }
+
     return base_url('assets/qr/' . $code . '.png');
 }
-
-
-
-
-
 
 function month_name_id(int $month): string
 {
     $months = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
     return $months[$month] ?? '';
 }
 
@@ -86,12 +86,14 @@ function date_indonesian(?DateTimeInterface $date = null): string
 {
     $date ??= new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
     $days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
     return $days[(int) $date->format('w')] . ', ' . $date->format('d') . ' ' . month_name_id((int) $date->format('n')) . ' ' . $date->format('Y');
 }
 
 function is_valid_date(string $value): bool
 {
     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
     return $date !== false && $date->format('Y-m-d') === $value;
 }
 
@@ -99,7 +101,8 @@ function report_period(?string $month, ?string $year): array
 {
     $month = preg_match('/^(0[1-9]|1[0-2])$/', (string) $month) ? (string) $month : date('m');
     $year  = preg_match('/^20\d{2}$/', (string) $year) ? (string) $year : date('Y');
-    $start = DateTimeImmutable::createFromFormat('!Y-m-d', "$year-$month-01");
+    $start = DateTimeImmutable::createFromFormat('!Y-m-d', "{$year}-{$month}-01");
+
     return [$month, $year, $start->format('Y-m-d'), $start->format('Y-m-t')];
 }
 
@@ -118,6 +121,7 @@ function excel_cell(mixed $value): string
     if (preg_match('/^[=+\-@]/', $value)) {
         $value = "'" . $value;
     }
+
     return e($value);
 }
 
@@ -132,21 +136,23 @@ function presensi_excel_html(array $rows, string $nameKey, string $title, string
     ];
 
     $count = array_fill_keys(array_keys($statusStyle), 0);
+
     foreach ($rows as $r) {
         if (isset($count[$r['status']])) {
             $count[$r['status']]++;
         }
     }
     $rekap = [];
+
     foreach ($count as $k => $v) {
         $rekap[] = ucfirst(strtolower($k)) . ': ' . $v;
     }
 
     $border = 'border:1px solid #CBD5E1;';
-    $base   = "font-family:Calibri,Arial,sans-serif;font-size:11pt;vertical-align:middle;padding:4px 8px;$border";
+    $base   = "font-family:Calibri,Arial,sans-serif;font-size:11pt;vertical-align:middle;padding:4px 8px;{$border}";
     $text   = "mso-number-format:'\\@';"; // paksa format teks (NIS/jam tidak diubah Excel)
 
-    $html  = "\xEF\xBB\xBF<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">";
+    $html = "\xEF\xBB\xBF<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">";
     $html .= '<head><meta charset="UTF-8">';
     $html .= '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>'
            . '<x:Name>Laporan</x:Name><x:WorksheetOptions><x:DisplayGridlines>false</x:DisplayGridlines>'
@@ -161,14 +167,15 @@ function presensi_excel_html(array $rows, string $nameKey, string $title, string
     $html .= '<tr><td colspan="8" style="height:8px;"></td></tr>';
 
     $html .= '<tr>';
+
     foreach (['Tanggal', 'NIS', 'Nama', 'Kelas', 'Status', 'Jam Datang', 'Jam Pulang', 'Keterangan'] as $h) {
         $html .= '<th style="background:#4F46E5;color:#FFFFFF;font-family:Calibri,Arial;font-size:11pt;height:28px;text-align:center;' . $border . '">' . $h . '</th>';
     }
     $html .= '</tr>';
 
     foreach ($rows as $i => $r) {
-        $bg     = $i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
-        $status = (string) $r['status'];
+        $bg          = $i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+        $status      = (string) $r['status'];
         [$sbg, $sfg] = $statusStyle[$status] ?? ['#F1F5F9', '#334155'];
 
         $tanggal = $r['tanggal'] ? date('d/m/Y', strtotime($r['tanggal'])) : '';
@@ -176,14 +183,14 @@ function presensi_excel_html(array $rows, string $nameKey, string $title, string
         $pulang  = $r['jam_pulang'] ? date('H:i', strtotime($r['jam_pulang'])) : '';
 
         $html .= '<tr>'
-            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . e($tanggal) . '</td>'
-            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . excel_cell($r['nis']) . '</td>'
-            . '<td style="' . $base . "background:$bg;\">" . excel_cell($r[$nameKey]) . '</td>'
-            . '<td style="' . $base . "background:$bg;text-align:center;\">" . excel_cell($r['nama_kelas']) . '</td>'
-            . '<td style="' . $base . "background:$sbg;color:$sfg;font-weight:bold;text-align:center;\">" . e($status) . '</td>'
-            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . e($datang) . '</td>'
-            . '<td style="' . $base . $text . "background:$bg;text-align:center;\">" . e($pulang) . '</td>'
-            . '<td style="' . $base . "background:$bg;\">" . excel_cell($r['keterangan'] ?? '') . '</td>'
+            . '<td style="' . $base . $text . "background:{$bg};text-align:center;\">" . e($tanggal) . '</td>'
+            . '<td style="' . $base . $text . "background:{$bg};text-align:center;\">" . excel_cell($r['nis']) . '</td>'
+            . '<td style="' . $base . "background:{$bg};\">" . excel_cell($r[$nameKey]) . '</td>'
+            . '<td style="' . $base . "background:{$bg};text-align:center;\">" . excel_cell($r['nama_kelas']) . '</td>'
+            . '<td style="' . $base . "background:{$sbg};color:{$sfg};font-weight:bold;text-align:center;\">" . e($status) . '</td>'
+            . '<td style="' . $base . $text . "background:{$bg};text-align:center;\">" . e($datang) . '</td>'
+            . '<td style="' . $base . $text . "background:{$bg};text-align:center;\">" . e($pulang) . '</td>'
+            . '<td style="' . $base . "background:{$bg};\">" . excel_cell($r['keterangan'] ?? '') . '</td>'
             . '</tr>';
     }
 

@@ -1,5 +1,8 @@
 <div class="sidebar" id="sidebar">
-    <?php $session = session(); $role = (string) $session->get('role'); $uri = service('uri'); $path = trim($uri->getPath(), '/'); ?>
+    <?php $session = session();
+    $role          = (string) $session->get('role');
+    $uri           = service('uri');
+    $path          = trim($uri->getPath(), '/'); ?>
     <div class="sidebar-brand">
         <div class="sidebar-brand-icon">
             <img src="<?= base_url('assets/logo.png') ?>" alt="SIKHA Logo" style="width:100%;height:100%;object-fit:contain;">

@@ -52,7 +52,9 @@
                     <?php if (count($siswaList) === 0): ?>
                     <tr><td colspan="6" class="text-center text-muted" style="padding:2.5rem 1rem;">Belum ada data siswa</td></tr>
                     <?php endif; ?>
-                    <?php $i = $offset + 1; foreach ($siswaList as $s): ?>
+                    <?php $i = $offset + 1;
+
+foreach ($siswaList as $s): ?>
                     <tr>
                         <td class="text-muted text-center"><?= $i ?></td>
                         <td class="font-mono text-sm"><?= e($s['nis']) ?></td>
@@ -111,7 +113,6 @@
     </a>
 </div>
 <?php endif; ?>
-
 
 <div class="modal-overlay" id="modalDeleteSiswa">
     <div class="modal-content">

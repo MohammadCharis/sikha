@@ -10,6 +10,7 @@ class PresensiQr extends BaseController
     public function index()
     {
         $scanList = (new PresensiModel())->listForDate(date('Y-m-d'));
+
         return view('admin/presensi_qr', [
             'title'     => 'Scan QR - Sikha',
             'pageTitle' => 'Scan QR',

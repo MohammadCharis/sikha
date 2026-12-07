@@ -10,10 +10,10 @@ class GenerateQr extends BaseController
 {
     public function index()
     {
-        $kelasModel = new KelasModel();
-        $siswaModel = new SiswaModel();
+        $kelasModel    = new KelasModel();
+        $siswaModel    = new SiswaModel();
         $selectedKelas = get_str('kelas_id', 36);
-        $siswaList = $selectedKelas !== '' ? $siswaModel->listForQr($selectedKelas) : [];
+        $siswaList     = $selectedKelas !== '' ? $siswaModel->listForQr($selectedKelas) : [];
 
         return view('admin/generate_qr', [
             'title'         => 'Generate QR - Sikha',
