@@ -9,7 +9,7 @@ class JamPresensiModel extends BaseUuidModel
     protected $allowedFields   = ['jam_masuk', 'toleransi_menit', 'jam_pulang', 'is_active'];
     protected $validationRules = [
         'jam_masuk'       => 'required',
-        'toleransi_menit' => 'required|integer|between[0,1440]',
+        'toleransi_menit' => 'required|integer|greater_than_equal_to[0]|less_than_equal_to[1440]',
         'jam_pulang'      => 'permit_empty',
     ];
     protected $validationMessages = [
@@ -17,7 +17,8 @@ class JamPresensiModel extends BaseUuidModel
         'toleransi_menit' => [
             'required' => 'Toleransi menit wajib diisi.',
             'integer'  => 'Toleransi harus berupa angka.',
-            'between'  => 'Toleransi antara 0 dan 1440 menit.',
+            'greater_than_equal_to' => 'Toleransi minimal 0 menit.',
+            'less_than_equal_to'    => 'Toleransi maksimal 1440 menit.',
         ],
     ];
 
