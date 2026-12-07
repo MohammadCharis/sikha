@@ -1,9 +1,9 @@
-<?= $this->extend('layout/main') ?>
+﻿<?= $this->extend('layout/main') ?>
 <?= $this->section('content') ?>
-<div class="flex justify-between items-center shrink-0 animate-in">
+<div class="flex justify-between items-center shrink-0 animate-in mb-4">
     <div>
         <h2 class="text-base font-bold">Dashboard Guru</h2>
-        <p class="text-sm text-muted"><?= e(date_indonesian()) ?> �?" Wali Kelas: <strong><?= e($kelasNama) ?></strong></p>
+        <p class="text-sm text-muted"><?= e(date_indonesian()) ?> | Wali Kelas: <strong><?= e($kelasNama) ?></strong></p>
     </div>
 </div>
 

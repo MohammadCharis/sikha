@@ -110,8 +110,8 @@
 /* Presensi Pills */
 .presensi-pills {
     display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    gap: 0.3rem;
+    flex-wrap: nowrap;
 }
 
 .presensi-pill {
@@ -240,6 +240,7 @@
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .status-hadir {
@@ -290,24 +291,24 @@
     <form method="POST" id="presensiForm">
         <?= csrf_field() ?>
         <input type="hidden" name="presensi_data" id="presensiData" value="">
-        <div style="display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;">
-            <div style="flex:1;min-width:200px;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div style="min-width:220px;">
                 <label class="label">Pilih Kelas</label>
-                <div style="display:flex;align-items:center;gap:0.75rem;">
-                    <select class="select" id="kelasSelect" style="max-width:200px;" onchange="window.location.href='?kelas_id='+this.value">
+                <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                    <select class="select" id="kelasSelect" style="width:180px;max-width:100%;" onchange="window.location.href='?kelas_id='+this.value">
                         <?php foreach ($allKelas as $k): ?>
                         <option value="<?= e($k['id']) ?>" <?= $k['id'] === $selectedKelasId ? 'selected' : '' ?>><?= e($k['nama']) ?></option>
                         <?php endforeach; ?>
-                </select>
+                    </select>
                     <?php if ($waliKelasNama): ?>
-                    <span style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.375rem 0.75rem;background:var(--color-primary-50);color:var(--color-primary-dark);border-radius:9999px;font-size:0.75rem;font-weight:600;white-space:nowrap;">
+                    <span style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.5rem 0.875rem;background:var(--color-primary-50);color:var(--color-primary-dark);border-radius:9999px;font-size:0.75rem;font-weight:600;white-space:nowrap;height:2.5rem;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         Anda wali kelas <?= e($waliKelasNama) ?>
                     </span>
                     <?php endif; ?>
                 </div>
             </div>
-            <button type="button" class="btn-simpan" id="btnSimpan">
+            <button type="button" class="btn-simpan" id="btnSimpan" style="height:2.5rem;white-space:nowrap;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
                     <polyline points="17 21 17 13 7 13 7 21"/>
@@ -322,14 +323,14 @@
 
 <!-- Tabel Presensi -->
 <div class="card animate-in" style="animation-delay: 0.1s;">
-    <div class="card-body p-0">
+    <div class="card-body p-0" style="overflow-x:auto;">
         <table class="presensi-table">
             <thead>
                 <tr>
                     <th style="width:50px;">NO</th>
                     <th style="width:100px;">NIS</th>
                     <th>NAMA</th>
-                    <th style="width:120px;">STATUS HARI INI</th>
+                    <th style="width:120px;white-space:nowrap;">STATUS HARI INI</th>
                     <th>PILIH KEHADIRAN</th>
                 </tr>
             </thead>
