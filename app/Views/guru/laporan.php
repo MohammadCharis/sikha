@@ -60,126 +60,71 @@
             <div>
                 <label class="label">Tgl Mulai</label>
                 <input type="date" name="tanggal_mulai" class="input" value="<?= e($tanggal_mulai) ?>">
-
             </div>
 
             <div>
                 <label class="label">Tgl Selesai</label>
                 <input type="date" name="tanggal_selesai" class="input" value="<?= e($tanggal_selesai) ?>">
-
             </div>
-
             <div>
-
                 <label class="label">Bulan</label>
-
                 <select name="bulan" class="input">
-
                     <?php for ($i = 1; $i <= 12; $i++):
                         $b = str_pad($i, 2, '0', STR_PAD_LEFT); ?>
-
                         <option value="<?= $b ?>" <?= $bulan === $b ? 'selected' : '' ?>><?= month_name_id($i) ?></option>
-
                     <?php endfor; ?>
-
                 </select>
-
             </div>
-
             <div>
-
                 <label class="label">Tahun</label>
-
                 <input type="number" name="tahun" class="input" value="<?= e($tahun) ?>" min="2020" max="2099">
-
             </div>
-
             <div>
-
                 <button type="submit" class="btn btn-primary h-10 px-4 text-sm rounded-lg">Filter</button>
-
             </div>
-
         </form>
-
     </div>
-
 </div>
 
 <div class="card">
-
     <div class="card-body p-0">
-
         <table class="table">
-
             <thead>
-
                 <tr>
-
                     <th>Tanggal</th>
-
                     <th>NIS</th>
-
                     <th>Nama</th>
-
                     <th>Status</th>
-
                     <th>Jam Datang</th>
-
                     <th>Jam Pulang</th>
-
                 </tr>
-
             </thead>
-
             <tbody>
-
                 <?php if (count($presensiList) > 0): ?>
-
                     <?php foreach ($presensiList as $p): ?>
-
                         <tr class="animate-in" style="animation-delay: 0ms;">
-
                             <td class="text-muted"><?= date('d/m/Y', strtotime($p['tanggal'])) ?></td>
-
                             <td class="font-mono text-sm font-medium"><?= e($p['nis']) ?></td>
-
                             <td class="font-semibold"><?= e($p['nama_siswa']) ?></td>
-
                             <td>
-
                                 <span class="badge badge-<?= match ($p['status']) {
                                     'HADIR' => 'success', 'IZIN' => 'info', 'SAKIT' => 'warning', 'ALFA' => 'error', 'TERLAMBAT' => 'warning', default => 'secondary',
                                 } ?>">
-
                                     <?= e($p['status']) ?>
-
                                 </span>
-
                             </td>
-
                             <td><?= $p['jam_datang'] ? date('H:i', strtotime($p['jam_datang'])) : '-' ?></td>
-
                             <td><?= $p['jam_pulang'] ? date('H:i', strtotime($p['jam_pulang'])) : '-' ?></td>
-
                         </tr>
-
                     <?php endforeach; ?>
-
                 <?php else: ?>
-
                     <tr>
                         <td colspan="6" class="text-center py-4 text-muted">Belum ada data presensi.</td>
                     </tr>
-
                 <?php endif; ?>
-
             </tbody>
-
         </table>
-
     </div>
-
 </div>
 
 <?= $this->endSection() ?>
