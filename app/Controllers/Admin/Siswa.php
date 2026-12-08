@@ -59,8 +59,8 @@ class Siswa extends BaseController
 
                     return redirect()->back();
                 }
-                if (! preg_match("/^[a-zA-Z\\s\\.\\'\\-]+$/", $nama)) {
-                    $session->setFlashdata('error', 'Nama siswa tidak boleh mengandung karakter khusus.');
+                if (! preg_match("/^[\\p{L}\\p{M}\\s.,'\\-]+$/u", $nama)) {
+                    $session->setFlashdata('error', 'Nama siswa mengandung karakter yang tidak diizinkan.');
 
                     return redirect()->back();
                 }
@@ -118,7 +118,12 @@ class Siswa extends BaseController
 
                 if ($action === 'add') {
                     $data['qr_code'] = bin2hex(random_bytes(20));
-                    $siswaModel->insert($data);
+                    $insertId = $siswaModel->skipValidation(true)->insert($data);
+                    if ($insertId === false) {
+                        $session->setFlashdata('error', implode(' ', $siswaModel->errors()) ?: 'Gagal menambah siswa.');
+
+                        return redirect()->back();
+                    }
                     log_audit('CREATE_SISWA', "Menambah siswa {$nama}");
                     $session->setFlashdata('success', "Siswa {$nama} berhasil ditambahkan.");
                 } else {
@@ -127,7 +132,21 @@ class Siswa extends BaseController
 
                         return redirect()->back();
                     }
-                    $siswaModel->update($id, $data);
+                    $existing = $siswaModel->select('id')->find($id);
+                    if (! $existing) {
+                        $session->setFlashdata('error', 'Siswa tidak ditemukan.');
+
+                        return redirect()->back();
+                    }
+                    $db = db_connect();
+                    try {
+                        $db->table('siswa')->where('id', $id)->update($data + ['updated_at' => date('Y-m-d H:i:s')]);
+                    } catch (\Throwable $e) {
+                        log_message('error', 'Gagal update siswa: {msg}', ['msg' => $e->getMessage()]);
+                        $session->setFlashdata('error', 'Gagal memperbarui siswa. ' . $e->getMessage());
+
+                        return redirect()->back();
+                    }
                     log_audit('UPDATE_SISWA', "Mengubah siswa {$nama}");
                     $session->setFlashdata('success', "Siswa {$nama} berhasil diperbarui.");
                 }
@@ -143,22 +162,45 @@ class Siswa extends BaseController
 
                     return redirect()->back();
                 }
-                if ($presensiModel->hasForSiswa($id)) {
-                    $session->setFlashdata('error', 'Siswa tidak dapat dihapus karena memiliki riwayat presensi. Nonaktifkan siswa dari form edit jika diperlukan.');
+
+                $db = db_connect();
+                $db->transStart();
+                $db->table('presensi')->where('siswa_id', $id)->delete();
+                $db->table('siswa')->where('id', $id)->delete();
+                $db->transComplete();
+
+                if ($db->transStatus() === false) {
+                    $session->setFlashdata('error', 'Gagal menghapus siswa. Silakan coba lagi.');
 
                     return redirect()->back();
                 }
-                $siswaModel->delete($id);
-                log_audit('DELETE_SISWA', "Menghapus siswa {$siswa['nama']}");
+
+                log_audit('DELETE_SISWA', "Menghapus siswa {$siswa['nama']} beserta riwayat presensi");
                 $session->setFlashdata('success', "Siswa {$siswa['nama']} berhasil dihapus.");
 
                 return $siswaListRedirect();
             }
 
             if ($action === 'reset_qr') {
-                $id = post_str('id', 36);
-                $siswaModel->update($id, ['qr_code' => bin2hex(random_bytes(20))]);
-                log_audit('RESET_QR_SISWA', "Reset QR siswa {$id}");
+                $id    = post_str('id', 36);
+                $siswa = $siswaModel->select('id, nama')->find($id);
+                if (! $siswa) {
+                    $session->setFlashdata('error', 'Siswa tidak ditemukan.');
+
+                    return redirect()->back();
+                }
+                try {
+                    db_connect()->table('siswa')->where('id', $id)->update([
+                        'qr_code'    => bin2hex(random_bytes(20)),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                } catch (\Throwable $e) {
+                    log_message('error', 'Gagal reset QR siswa: {msg}', ['msg' => $e->getMessage()]);
+                    $session->setFlashdata('error', 'Gagal mereset QR siswa. ' . $e->getMessage());
+
+                    return redirect()->back();
+                }
+                log_audit('RESET_QR_SISWA', "Reset QR siswa {$siswa['nama']}");
                 $session->setFlashdata('success', 'QR siswa berhasil direset.');
 
                 return $siswaListRedirect();

@@ -9,7 +9,7 @@ class SiswaModel extends BaseUuidModel
     protected $allowedFields   = ['nis', 'nama', 'kelas_id', 'qr_code', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'is_active'];
     protected $validationRules = [
         'nis'           => 'required|numeric|max_length[50]|is_unique[siswa.nis,id,{id}]',
-        'nama'          => 'required|alpha_numeric_space|max_length[150]',
+        'nama'          => 'required|max_length[150]',
         'kelas_id'      => 'required',
         'jenis_kelamin' => 'required|in_list[LAKI_LAKI,PEREMPUAN]',
         'tempat_lahir'  => 'permit_empty|max_length[100]',

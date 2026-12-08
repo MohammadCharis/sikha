@@ -128,8 +128,8 @@ foreach ($siswaList as $s): ?>
                 <input type="hidden" name="filter_page" value="<?= $page ?>">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" id="deleteSiswaId">
-                <p>Yakin ingin menghapus siswa <strong id="deleteSiswaNama"></strong>? Tindakan ini tidak dapat dibatalkan.</p>
-                <p class="text-muted text-sm mt-2">Siswa dengan riwayat presensi tidak dapat dihapus; gunakan status nonaktif pada form edit.</p>
+                <p>Yakin ingin menghapus siswa <strong id="deleteSiswaNama"></strong>?</p>
+                <p class="text-muted text-sm mt-2">Siswa keluar: gunakan <strong>Nonaktifkan</strong> lewat Edit agar riwayat presensi tetap aman. Hapus permanen hanya untuk data salah; riwayat presensi siswa ini juga ikut terhapus.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn" onclick="closeModal('modalDeleteSiswa')">Batal</button>
