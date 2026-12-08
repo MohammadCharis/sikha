@@ -1,24 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite name="C:\laragon\www\sikha\phpunit.dist.xml" tests="3" assertions="4" errors="1" failures="0" skipped="0" time="0.117180">
-    <testsuite name="App" tests="3" assertions="4" errors="1" failures="0" skipped="0" time="0.117180">
-      <testsuite name="Tests\Feature\AppSmokeTest" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" tests="3" assertions="4" errors="1" failures="0" skipped="0" time="0.117180">
-        <testcase name="testHomeRedirectsToLogin" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" line="34" class="Tests\Feature\AppSmokeTest" classname="Tests.Feature.AppSmokeTest" assertions="2" time="0.063111"/>
-        <testcase name="testLoginPageLoads" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" line="40" class="Tests\Feature\AppSmokeTest" classname="Tests.Feature.AppSmokeTest" assertions="2" time="0.017196"/>
-        <testcase name="testApiPresensiRejectsUnauthenticatedPost" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" line="47" class="Tests\Feature\AppSmokeTest" classname="Tests.Feature.AppSmokeTest" assertions="0" time="0.036873">
-          <error type="CodeIgniter\Security\Exceptions\SecurityException">Tests\Feature\AppSmokeTest::testApiPresensiRejectsUnauthenticatedPost&#13;
-CodeIgniter\Security\Exceptions\SecurityException: The action you requested is not allowed.
-&#13;
-C:\laragon\www\sikha\system\Security\Security.php:258
-C:\laragon\www\sikha\system\Filters\CSRF.php:52
-C:\laragon\www\sikha\system\Filters\Filters.php:241
-C:\laragon\www\sikha\system\Filters\Filters.php:221
-C:\laragon\www\sikha\system\CodeIgniter.php:488
-C:\laragon\www\sikha\system\CodeIgniter.php:363
-C:\laragon\www\sikha\system\Test\FeatureTestTrait.php:235
-C:\laragon\www\sikha\system\Test\FeatureTestTrait.php:271
-C:\laragon\www\sikha\tests\feature\AppSmokeTest.php:49</error>
-        </testcase>
+  <testsuite name="C:\laragon\www\sikha\phpunit.dist.xml" tests="3" assertions="6" errors="0" failures="0" skipped="0" time="0.664029">
+    <testsuite name="App" tests="3" assertions="6" errors="0" failures="0" skipped="0" time="0.664029">
+      <testsuite name="Tests\Feature\AppSmokeTest" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" tests="3" assertions="6" errors="0" failures="0" skipped="0" time="0.664029">
+        <testcase name="testHomeRedirectsToLogin" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" line="23" class="Tests\Feature\AppSmokeTest" classname="Tests.Feature.AppSmokeTest" assertions="2" time="0.629590"/>
+        <testcase name="testLoginPageLoads" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" line="29" class="Tests\Feature\AppSmokeTest" classname="Tests.Feature.AppSmokeTest" assertions="2" time="0.025526"/>
+        <testcase name="testGuruDashboardRequiresAuth" file="C:\laragon\www\sikha\tests\feature\AppSmokeTest.php" line="36" class="Tests\Feature\AppSmokeTest" classname="Tests.Feature.AppSmokeTest" assertions="2" time="0.008913"/>
       </testsuite>
     </testsuite>
   </testsuite>

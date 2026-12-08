@@ -1,5 +1,5 @@
 App Smoke (Tests\Feature\AppSmoke)
  [x] Home redirects to login
  [x] Login page loads
- [ ] Api presensi rejects unauthenticated post
+ [x] Guru dashboard requires auth
 

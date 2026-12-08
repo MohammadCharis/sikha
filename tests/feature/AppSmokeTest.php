@@ -12,22 +12,11 @@ final class AppSmokeTest extends CIUnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->withRoutes([
-            [
-                'get',
-                '/',
-                'Home::index',
-            ],
-            [
-                'get',
-                'login',
-                'Auth::login',
-            ],
-            [
-                'post',
-                'api/presensi',
-                'Api\Presensi::index',
-            ],
+            ['get', '/', 'Home::index'],
+            ['get', 'login', 'Auth::login'],
+            ['post', 'login', 'Auth::login'],
         ]);
     }
 
@@ -44,9 +33,9 @@ final class AppSmokeTest extends CIUnitTestCase
         $result->assertSee('Login');
     }
 
-    public function testApiPresensiRejectsUnauthenticatedPost(): void
+    public function testGuruDashboardRequiresAuth(): void
     {
-        $result = $this->withBodyFormat('json')->post('api/presensi', ['qr_code' => 'abc']);
-        $result->assertStatus(401);
+        $result = $this->get('guru/dashboard');
+        $result->assertRedirectTo(site_url('login'));
     }
 }

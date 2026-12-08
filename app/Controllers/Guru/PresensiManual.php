@@ -56,10 +56,10 @@ class PresensiManual extends BaseController
             }
 
             $allowedStatuses = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALFA'];
-            $db              = db_connect();
-            $db->transStart();
+            $db = db_connect();
 
             try {
+                $db->transException(true)->transStart();
                 if (is_array($presensiData)) {
                     foreach ($presensiData as $item) {
                         if (! is_array($item)) {
@@ -106,8 +106,10 @@ class PresensiManual extends BaseController
                 );
                 log_audit('PRESENSI_MANUAL', 'Menyimpan presensi manual', ['kelas_id' => $kelas['id'], 'tanggal' => $today]);
                 $db->transComplete();
+                if ($db->transStatus() === false) {
+                    throw new \RuntimeException('Transaksi presensi manual gagal.');
+                }
             } catch (Throwable $e) {
-                $db->transRollback();
                 log_message('error', 'Gagal menyimpan presensi manual: {msg}', ['msg' => $e->getMessage()]);
                 $session->setFlashdata('error', 'Presensi gagal disimpan. Silakan coba lagi.');
 

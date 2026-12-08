@@ -74,6 +74,12 @@
                     <button type="button" onclick="this.parentElement.remove()" style="background:none;border:0;color:#991b1b;cursor:pointer;font-size:1.25rem;line-height:1;padding:0.25rem;">&times;</button>
                 </div>
                 <?php endif; ?>
+                <?php if ($msg = session()->getFlashdata('warning')): ?>
+                <div class="alert alert-warning mb-4" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.75rem 1rem;border-radius:0.5rem;background:#fffbeb;border:1px solid #fde68a;color:#92400e;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;flex:1;"><span><?= e($msg) ?></span></div>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none;border:0;color:#92400e;cursor:pointer;font-size:1.25rem;line-height:1;padding:0.25rem;">&times;</button>
+                </div>
+                <?php endif; ?>
                 <?php if ($msg = session()->getFlashdata('success')): ?>
                 <div class="alert alert-success mb-4" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.75rem 1rem;border-radius:0.5rem;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;">
                     <div style="display:flex;align-items:center;gap:0.5rem;flex:1;"><span><?= e($msg) ?></span></div>
