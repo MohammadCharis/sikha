@@ -30,23 +30,31 @@ class Filters extends BaseFilters
         'auth'          => AuthFilter::class,
         'role'          => RoleFilter::class,
     ];
+
     public array $required = [
-        'before' => [
-            'forcehttps',
-            'pagecache',
-        ],
-        'after' => [
-            'pagecache',
-            // 'performance',
-            // 'toolbar',
-        ],
+        'before' => [],
+        'after'  => [],
     ];
+
     public array $globals = [
         'before' => [],
         'after'  => [],
     ];
+
     public array $methods = [
         'POST' => ['csrf'],
     ];
-    public array $filters = [];
+
+    public array $filters = [
+        'csrf' => ['except' => ['api/*']],
+    ];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (ENVIRONMENT !== 'production' && ENVIRONMENT !== 'testing') {
+            $this->globals['after'][] = 'toolbar';
+        }
+    }
 }

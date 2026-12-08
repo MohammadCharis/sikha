@@ -1,14 +1,8 @@
 {
-    "name": "codeigniter4/framework",
-    "description": "The CodeIgniter framework v4",
-    "license": "MIT",
+    "name": "sikha/sikha",
+    "description": "SIKHA - Sistem Kehadiran Siswa (CodeIgniter 4)",
+    "license": "proprietary",
     "type": "project",
-    "homepage": "https://codeigniter.com",
-    "support": {
-        "forum": "https://forum.codeigniter.com/",
-        "source": "https://github.com/codeigniter4/CodeIgniter4",
-        "slack": "https://codeigniterchat.slack.com"
-    },
     "require": {
         "php": "^8.2",
         "ext-intl": "*",
@@ -29,37 +23,19 @@
         "phpunit/phpunit": "^10.5.16 || ^11.2",
         "predis/predis": "^3.0"
     },
-    "suggest": {
-        "ext-apcu": "If you use Cache class ApcuHandler",
-        "ext-curl": "If you use CURLRequest class",
-        "ext-dom": "If you use TestResponse",
-        "ext-exif": "If you run Image class tests",
-        "ext-fileinfo": "Improves mime type detection for files",
-        "ext-gd": "If you use Image class GDHandler",
-        "ext-imagick": "If you use Image class ImageMagickHandler",
-        "ext-libxml": "If you use TestResponse",
-        "ext-memcache": "If you use Cache class MemcachedHandler with Memcache",
-        "ext-memcached": "If you use Cache class MemcachedHandler with Memcached",
-        "ext-mysqli": "If you use MySQL",
-        "ext-oci8": "If you use Oracle Database",
-        "ext-pcntl": "If you use Signals",
-        "ext-pgsql": "If you use PostgreSQL",
-        "ext-posix": "If you use Signals",
-        "ext-readline": "Improves CLI::input() usability",
-        "ext-redis": "If you use Cache class RedisHandler",
-        "ext-simplexml": "If you format XML",
-        "ext-sodium": "If you use Encryption SodiumHandler",
-        "ext-sqlite3": "If you use SQLite3",
-        "ext-sqlsrv": "If you use SQL Server",
-        "ext-xdebug": "If you use CIUnitTestCase::assertHeaderEmitted()"
-    },
     "autoload": {
         "psr-4": {
-            "CodeIgniter\\": "system/"
+            "App\\": "app/",
+            "Config\\": "app/Config/"
         },
         "exclude-from-classmap": [
             "**/Database/Migrations/**"
         ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\Support\\": "tests/_support"
+        }
     },
     "config": {
         "optimize-autoloader": true,
@@ -67,6 +43,9 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "serve": "php spark serve --port 8080",
+        "migrate": "php spark migrate --all",
+        "seed": "php spark db:seed SikhaSeeder"
     }
 }

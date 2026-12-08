@@ -13,7 +13,9 @@ class PresensiQr extends BaseController
         $userId = (string) session()->get('user_id');
         $kelas  = (new KelasModel())->findByWali($userId);
         if (! $kelas) {
-            return "<div style='padding:2rem;text-align:center;color:var(--color-error);font-weight:500;'>Anda belum terdaftar sebagai wali kelas.</div>";
+            session()->setFlashdata('error', 'Anda belum terdaftar sebagai wali kelas.');
+
+            return redirect()->to(site_url('guru/dashboard'));
         }
 
         $scanList = (new PresensiModel())->listForDate(date('Y-m-d'), $kelas['id']);

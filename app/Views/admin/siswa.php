@@ -4,7 +4,7 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Data Siswa</h1>
-            <p class="page-desc"><?= number_format($totalSiswa) ?> siswa terdaftar<?php if ($totalSiswa > 0): ?> · menampilkan <?= $firstRow ?>–<?= $lastRow ?><?php endif; ?></p>
+            <p class="page-desc"><?= number_format($totalSiswa) ?> siswa terdaftar<?php if ($totalSiswa > 0): ?> - menampilkan <?= $firstRow ?>-<?= $lastRow ?><?php endif; ?></p>
         </div>
         <button class="btn btn-primary h-10 px-4 text-sm rounded-lg gap-2" onclick="openModalSiswa(false)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

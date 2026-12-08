@@ -44,12 +44,11 @@ class Auth extends BaseController
             }
 
             if (! $errors) {
-                $attempts = $session->get('login_attempts') ?? ['count' => 0, 'since' => time()];
-                if ((time() - (int) $attempts['since']) > 300) {
-                    $attempts = ['count' => 0, 'since' => time()];
-                }
+                $throttler = service('throttler');
+                $ip        = (string) $this->request->getIPAddress();
+                $key       = 'login-' . md5(strtolower($username) . '|' . $ip);
 
-                if ((int) $attempts['count'] >= 10) {
+                if (! $throttler->check($key, 10, MINUTE * 5)) {
                     $errors['auth'] = 'Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.';
                 } else {
                     $userModel = new UserModel();
@@ -61,7 +60,7 @@ class Auth extends BaseController
                         if ($user && password_verify($password, (string) $user['password'])) {
                             if ((int) $user['is_active'] === 1) {
                                 $session->regenerate(true);
-                                $session->remove('login_attempts');
+                                $throttler->remove($key);
                                 $session->set([
                                     'user_id'  => $user['id'],
                                     'username' => $user['username'],
@@ -80,8 +79,6 @@ class Auth extends BaseController
                             }
                             $errors['auth'] = 'Akun Anda tidak aktif.';
                         } else {
-                            $attempts['count'] = (int) $attempts['count'] + 1;
-                            $session->set('login_attempts', $attempts);
                             $errors['auth'] = 'Username atau password salah.';
                         }
                     }

@@ -33,7 +33,11 @@ class PresensiManual extends BaseController
             }
         }
         if (! $kelas) {
-            $session->setFlashdata('error', 'Tidak ada kelas tersedia.');
+            if (! $waliKelas) {
+                $session->setFlashdata('error', 'Anda belum terdaftar sebagai wali kelas.');
+            } else {
+                $session->setFlashdata('error', 'Kelas tidak ditemukan.');
+            }
 
             return redirect()->to(site_url('guru/dashboard'));
         }

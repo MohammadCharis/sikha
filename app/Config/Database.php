@@ -6,9 +6,10 @@ use CodeIgniter\Database\Config;
 
 class Database extends Config
 {
-    public string $filesPath    = APPPATH . 'Database' . DIRECTORY_SEPARATOR;
+    public string $filesPath = APPPATH . 'Database' . DIRECTORY_SEPARATOR;
     public string $defaultGroup = 'default';
-    public array $default       = [
+
+    public array $default = [
         'DSN'          => '',
         'hostname'     => '127.0.0.1',
         'username'     => 'root',
@@ -17,7 +18,7 @@ class Database extends Config
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,
-        'DBDebug'      => (ENVIRONMENT !== 'production'),
+        'DBDebug'      => true,
         'charset'      => 'utf8mb4',
         'DBCollat'     => 'utf8mb4_general_ci',
         'swapPre'      => '',
@@ -34,6 +35,7 @@ class Database extends Config
             'time'     => 'H:i:s',
         ],
     ];
+
     public array $tests = [
         'DSN'         => '',
         'hostname'    => '127.0.0.1',
@@ -49,12 +51,11 @@ class Database extends Config
         'swapPre'     => '',
         'encrypt'     => false,
         'compress'    => false,
-        'strictOn'    => true,
+        'strictOn'    => false,
         'failover'    => [],
         'port'        => 3306,
         'foreignKeys' => true,
         'busyTimeout' => 1000,
-        'synchronous' => null,
         'dateFormat'  => [
             'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
@@ -65,38 +66,32 @@ class Database extends Config
     public function __construct()
     {
         parent::__construct();
+        $this->default['DBDebug'] = ENVIRONMENT !== 'production';
 
-        $host = $this->env('DB_HOST', $this->env('MYSQLHOST', (string) $this->default['hostname']));
-        $port = (int) $this->env('DB_PORT', $this->env('MYSQLPORT', (string) $this->default['port']));
-        $db   = $this->env('DB_NAME', $this->env('MYSQLDATABASE', (string) $this->default['database']));
-        $user = $this->env('DB_USER', $this->env('MYSQLUSER', (string) $this->default['username']));
-        $pass = $this->env('DB_PASSWORD', $this->env('MYSQLPASSWORD', (string) $this->default['password']));
+        $host = $this->env('database.default.hostname', $this->env('DB_HOST', $this->env('MYSQLHOST', (string) $this->default['hostname'])));
+        $port = (int) $this->env('database.default.port', $this->env('DB_PORT', $this->env('MYSQLPORT', (string) $this->default['port'])));
+        $db   = $this->env('database.default.database', $this->env('DB_NAME', $this->env('MYSQLDATABASE', (string) $this->default['database'])));
+        $user = $this->env('database.default.username', $this->env('DB_USER', $this->env('MYSQLUSER', (string) $this->default['username'])));
+        $pass = $this->env('database.default.password', $this->env('DB_PASSWORD', $this->env('MYSQLPASSWORD', (string) $this->default['password'])));
 
         $this->default['hostname'] = $host;
         $this->default['port']     = $port;
         $this->default['database'] = $db;
         $this->default['username'] = $user;
         $this->default['password'] = $pass;
+        $this->default['DBDriver'] = $this->env('database.default.DBDriver', (string) $this->default['DBDriver']);
+        $this->default['DBPrefix'] = $this->env('database.default.DBPrefix', (string) $this->default['DBPrefix']);
 
         $isRemote = ! in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
         if ($isRemote) {
             $caFile = ROOTPATH . 'certs' . DIRECTORY_SEPARATOR . 'isrgrootx1.pem';
             if (is_file($caFile)) {
-                $encrypt = [
-                    'ssl_verify' => true,
-                    'ssl_ca'     => $caFile,
-                ];
-                if (defined('Pdo\\Mysql::ATTR_SSL_CA')) {
-                    $encrypt['ssl_ca'] = $caFile;
-                }
-                $this->default['encrypt'] = $encrypt;
+                $this->default['encrypt'] = ['ssl_verify' => true, 'ssl_ca' => $caFile];
             }
         }
-
         if ($this->env('VERCEL', '') === '1') {
             $this->default['pConnect'] = true;
         }
-
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
@@ -108,7 +103,6 @@ class Database extends Config
         if ($value === null || $value === false || $value === '') {
             return $default;
         }
-
         return (string) $value;
     }
 }

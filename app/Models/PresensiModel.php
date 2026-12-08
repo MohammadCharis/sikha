@@ -52,6 +52,11 @@ class PresensiModel extends BaseUuidModel
         return $this->builder()->select('id')->where('siswa_id', $siswaId)->get(1)->getRowArray() !== null;
     }
 
+    public function deleteBySiswa(string $siswaId): void
+    {
+        $this->where('siswa_id', $siswaId)->delete();
+    }
+
     public function countForTahunAjaran(string $tahunAjaranId): int
     {
         return $this->where('tahun_ajaran_id', $tahunAjaranId)->countAllResults();

@@ -29,11 +29,16 @@ class Presensi extends BaseController
         $user = (new UserModel())->select('role,is_active')->find((string) $session->get('user_id'));
         if (! $user || (int) $user['is_active'] !== 1) {
             $session->destroy();
-
             return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Akun tidak aktif.']);
         }
         if (! in_array($user['role'], ['ADMIN', 'GURU'], true)) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Anda tidak memiliki akses.']);
+        }
+
+        $throttler = service('throttler');
+        $scanKey   = 'scan-' . md5((string) $session->get('user_id') . '|' . (string) $this->request->getIPAddress());
+        if (! $throttler->check($scanKey, 60, MINUTE)) {
+            return $this->response->setStatusCode(429)->setJSON(['success' => false, 'message' => 'Terlalu banyak permintaan scan. Coba lagi sebentar.']);
         }
 
         $input = $this->request->getJSON(true);
@@ -95,7 +100,6 @@ class Presensi extends BaseController
                 return $this->response->setStatusCode(409)->setJSON(['success' => false, 'message' => $siswa['nama'] . ' sudah melakukan presensi hari ini.']);
             }
             log_message('error', 'Gagal menyimpan presensi QR: {msg}', ['msg' => $msg]);
-
             return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Presensi gagal disimpan. Silakan coba lagi.']);
         }
 
