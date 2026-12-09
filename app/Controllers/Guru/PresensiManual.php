@@ -24,6 +24,7 @@ class PresensiManual extends BaseController
         $waliKelasNama = $waliKelas['nama'] ?? null;
 
         $selectedKelasId = get_str('kelas_id', 36) ?: ($waliKelasId ?? ($allKelas[0]['id'] ?? ''));
+        $tampilkanDropdown = count($allKelas) > 1;
         $kelas           = null;
 
         foreach ($allKelas as $k) {
@@ -78,9 +79,18 @@ class PresensiManual extends BaseController
                             continue;
                         }
 
-                        $existing = $presensiModel->findBySiswaTanggal($siswaId, $today);
+                        $existing  = $presensiModel->findBySiswaTanggal($siswaId, $today);
+                        $isPresent = in_array($status, ['HADIR', 'TERLAMBAT'], true);
+                        $jamDatang = $isPresent ? (($existing['jam_datang'] ?? null) ?: $nowTime) : null;
+                        $jamPulang = $isPresent ? ($existing['jam_pulang'] ?? null) : null;
                         if ($existing) {
-                            $presensiModel->update($existing['id'], ['status' => $status, 'keterangan' => $keterangan ?: null, 'metode' => 'manual']);
+                            $presensiModel->update($existing['id'], [
+                                'status'     => $status,
+                                'keterangan' => $keterangan ?: null,
+                                'metode'     => 'manual',
+                                'jam_datang' => $jamDatang,
+                                'jam_pulang' => $jamPulang,
+                            ]);
                         } else {
                             $presensiModel->insert([
                                 'siswa_id'        => $siswaId,
@@ -89,7 +99,8 @@ class PresensiManual extends BaseController
                                 'tanggal'         => $today,
                                 'status'          => $status,
                                 'keterangan'      => $keterangan ?: null,
-                                'jam_datang'      => $nowTime,
+                                'jam_datang'      => $jamDatang,
+                                'jam_pulang'      => $jamPulang,
                                 'metode'          => 'manual',
                             ]);
                         }
@@ -128,6 +139,7 @@ class PresensiManual extends BaseController
             'waliKelasId'     => $waliKelasId,
             'waliKelasNama'   => $waliKelasNama,
             'selectedKelasId' => $selectedKelasId,
+            'tampilkanDropdown' => $tampilkanDropdown,
             'siswaList'       => $siswaList,
             'totalSiswa'      => count($siswaList),
             'today'           => $today,
