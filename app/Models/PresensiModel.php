@@ -64,12 +64,17 @@ class PresensiModel extends BaseUuidModel
 
     public function countHadirTanggal(string $tanggal): int
     {
-        return $this->where('tanggal', $tanggal)->whereIn('status', ['HADIR', 'TERLAMBAT'])->countAllResults();
+        return $this->join('siswa', 'siswa.id = presensi.siswa_id')
+            ->where('siswa.is_active', 1)
+            ->where('presensi.tanggal', $tanggal)
+            ->whereIn('presensi.status', ['HADIR', 'TERLAMBAT'])
+            ->countAllResults();
     }
 
     public function countHadirKelasTanggal(string $kelasId, string $tanggal): int
     {
         return $this->join('siswa', 'siswa.id = presensi.siswa_id')
+            ->where('siswa.is_active', 1)
             ->where('siswa.kelas_id', $kelasId)
             ->where('presensi.tanggal', $tanggal)
             ->countAllResults();
@@ -81,6 +86,7 @@ class PresensiModel extends BaseUuidModel
             ->select('p.*, s.nama, s.nis, k.nama as nama_kelas')
             ->join('siswa s', 'p.siswa_id = s.id')
             ->join('kelas k', 's.kelas_id = k.id')
+            ->where('s.is_active', 1)
             ->where('p.tanggal >=', $startDate)
             ->where('p.tanggal <=', $endDate);
         if ($kelasId) {
@@ -103,6 +109,7 @@ class PresensiModel extends BaseUuidModel
             ->select('p.*, s.nama as nama_siswa, s.nis, k.nama as nama_kelas')
             ->join('siswa s', 'p.siswa_id = s.id')
             ->join('kelas k', 's.kelas_id = k.id')
+            ->where('s.is_active', 1)
             ->where('s.kelas_id', $kelasId)
             ->where('p.tanggal >=', $startDate)
             ->where('p.tanggal <=', $endDate)
@@ -113,15 +120,24 @@ class PresensiModel extends BaseUuidModel
     public function weeklyTrend(string $start, string $end): array
     {
         return $this->db->query(
-            "SELECT YEARWEEK(tanggal, 1) AS week_key, COUNT(*) AS total, SUM(status IN ('HADIR', 'TERLAMBAT')) AS hadir
-             FROM presensi WHERE tanggal BETWEEN ? AND ? GROUP BY YEARWEEK(tanggal, 1)",
+            "SELECT YEARWEEK(p.tanggal, 1) AS week_key, COUNT(*) AS total, SUM(p.status IN ('HADIR', 'TERLAMBAT')) AS hadir
+             FROM presensi p
+             JOIN siswa s ON s.id = p.siswa_id
+             WHERE s.is_active = 1 AND p.tanggal BETWEEN ? AND ?
+             GROUP BY YEARWEEK(p.tanggal, 1)",
             [$start, $end],
         )->getResultArray();
     }
 
     public function methodDistribution(): array
     {
-        return $this->db->query('SELECT metode, COUNT(*) as count FROM presensi WHERE metode IS NOT NULL GROUP BY metode')->getResultArray();
+        return $this->db->query(
+            "SELECT p.metode, COUNT(*) as count
+             FROM presensi p
+             JOIN siswa s ON s.id = p.siswa_id
+             WHERE s.is_active = 1 AND p.metode IS NOT NULL
+             GROUP BY p.metode"
+        )->getResultArray();
     }
 
     public function genderDistribution(): array

@@ -268,6 +268,11 @@
     color: #DC2626;
 }
 
+.status-belum {
+    background: #F1F5F9;
+    color: #64748B;
+}
+
 /* Animasi */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
@@ -337,7 +342,7 @@
             <tbody>
                 <?php foreach ($siswaList as $i => $s): ?>
                 <?php
-                    $stat             = $s['status'] ?? 'HADIR';
+                    $stat             = $s['status'] ?? '';
                     $showKet          = in_array($stat, ['IZIN', 'SAKIT'], true);
                     $statusBadgeClass = match ($stat) {
                         'HADIR'     => 'status-hadir',
@@ -345,7 +350,7 @@
                         'IZIN'      => 'status-izin',
                         'SAKIT'     => 'status-sakit',
                         'ALFA'      => 'status-alfa',
-                        default     => 'status-hadir',
+                        default     => 'status-belum',
                     };
                     $statusLabel = match ($stat) {
                         'HADIR'     => 'Hadir',
@@ -353,7 +358,7 @@
                         'IZIN'      => 'Izin',
                         'SAKIT'     => 'Sakit',
                         'ALFA'      => 'Alfa',
-                        default     => 'Hadir',
+                        default     => 'Belum Presensi',
                     };
                     ?>
                 <tr data-siswa-id="<?= e($s['id']) ?>" style="animation: fadeIn 0.3s ease forwards; animation-delay: <?= min($i * 30, 300) ?>ms; opacity: 0;">
@@ -427,7 +432,9 @@ document.getElementById('btnSimpan').addEventListener('click', function() {
     document.querySelectorAll('tr[data-siswa-id]').forEach(row => {
         const siswaId = row.dataset.siswaId;
         const activePill = row.querySelector('.presensi-pill.active');
-        const status = activePill ? activePill.dataset.status : 'HADIR';
+        if (!activePill) return;
+
+        const status = activePill.dataset.status;
         const ketInput = row.querySelector('.ket-input');
         const keterangan = ketInput ? ketInput.value : '';
 
@@ -440,14 +447,6 @@ document.getElementById('btnSimpan').addEventListener('click', function() {
 
     document.getElementById('presensiData').value = JSON.stringify(presensiData);
     document.getElementById('presensiForm').submit();
-});
-
-// Initialize - set default active state for HADIR if no status
-document.querySelectorAll('tr[data-siswa-id]').forEach(row => {
-    const hasActive = row.querySelector('.presensi-pill.active');
-    if (!hasActive) {
-        row.querySelector('.pill-hadir').classList.add('active');
-    }
 });
 </script>
 

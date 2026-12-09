@@ -96,14 +96,6 @@ class PresensiManual extends BaseController
                     }
                 }
 
-                $db->query(
-                    "INSERT IGNORE INTO presensi (id, siswa_id, kelas_id, tahun_ajaran_id, tanggal, status, metode, jam_datang)
-                     SELECT UUID(), s.id, s.kelas_id, ?, ?, 'HADIR', 'manual', ?
-                     FROM siswa s
-                     LEFT JOIN presensi p ON s.id = p.siswa_id AND p.tanggal = ?
-                     WHERE s.kelas_id = ? AND s.is_active = 1 AND p.id IS NULL",
-                    [$tahunAjaranId, $today, $nowTime, $today, $kelas['id']],
-                );
                 log_audit('PRESENSI_MANUAL', 'Menyimpan presensi manual', ['kelas_id' => $kelas['id'], 'tanggal' => $today]);
                 $db->transComplete();
                 if ($db->transStatus() === false) {
